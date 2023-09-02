@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["answer", "action", "target_id", "view", "fields"],
+  "properties": {
+    "answer":{"type":"string"},
+    "action":{"type":"string","enum":["answer","navigate","create","update","snooze","complete","reopen","delete"]},
+    "target_id":{"type":"string"},
+    "view":{"type":"string","enum":["","today","stack","timeline","gantt"]},
+    "fields":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["field","value"],"properties":{
+      "field":{"type":"string","enum":["title","description","start","due","deadline","warn","snoozed_until"]},"value":{"type":"string"}
+    }}}
+  }
+}

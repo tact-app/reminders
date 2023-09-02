@@ -1,0 +1,302 @@
+/* Tact identity: fonts, theme tokens and the three-window mark.
+   Shared by the local dashboard and the public site. */
+@font-face {
+  font-family: Geist;
+  src: url(geist-variable.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url(geist-mono.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Light tokens. Signal *-ink values meet 4.5:1 on panel and surface. */
+:root {
+  color-scheme: light;
+  --bg: #f3f3f5;
+  --panel: #ffffff;
+  --surface: #fafafb;
+  --surface-2: #f2f3f5;
+  --surface-3: #e9ebef;
+  --line: rgba(12, 14, 20, 0.075);
+  --line-2: rgba(12, 14, 20, 0.12);
+  --line-3: rgba(12, 14, 20, 0.24);
+  --ink: #0d0f14;
+  --ink-2: #353a44;
+  --muted: #5d6370;
+  --faint: #8a909b;
+  --primary: #0d0f14;
+  --primary-hover: #262a33;
+  --on-primary: #ffffff;
+  --agent: #6a55f6;
+  --agent-ink: #4f38e4;
+  --agent-wash: rgba(106, 85, 246, 0.09);
+  --agent-line: rgba(106, 85, 246, 0.42);
+  --open: #12b886;
+  --open-ink: #0a7a59;
+  --open-wash: rgba(18, 184, 134, 0.13);
+  --warn: #f59f00;
+  --warn-ink: #955500;
+  --warn-wash: rgba(245, 159, 0, 0.15);
+  --overdue: #f03e52;
+  --overdue-ink: #c1233a;
+  --overdue-wash: rgba(240, 62, 82, 0.12);
+  --upcoming: #8a93a5;
+  --upcoming-ink: #535c70;
+  --upcoming-wash: rgba(138, 147, 165, 0.16);
+  --done: #a3a8b2;
+  --now: #0d0f14;
+  --focus: #6a55f6;
+  --glow: 0;
+  --shadow-1: 0 1px 2px rgba(12, 14, 20, 0.06);
+  --shadow-2: 0 1px 2px rgba(12, 14, 20, 0.05), 0 12px 32px -12px rgba(12, 14, 20, 0.16);
+  --shadow-3: 0 2px 6px rgba(12, 14, 20, 0.06), 0 32px 64px -24px rgba(12, 14, 20, 0.3);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+  --sans: Geist, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Dark tokens: chosen explicitly, or by the system when no choice is stored. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #07080b;
+  --panel: #0d0e12;
+  --surface: #121419;
+  --surface-2: #181a20;
+  --surface-3: #1f222a;
+  --line: rgba(255, 255, 255, 0.07);
+  --line-2: rgba(255, 255, 255, 0.11);
+  --line-3: rgba(255, 255, 255, 0.22);
+  --ink: #f1f3f6;
+  --ink-2: #c4c9d2;
+  --muted: #8f95a2;
+  --faint: #626876;
+  --primary: #f4f5f7;
+  --primary-hover: #ffffff;
+  --on-primary: #0b0c0f;
+  --agent: #8f7dff;
+  --agent-ink: #b4a9ff;
+  --agent-wash: rgba(143, 125, 255, 0.13);
+  --agent-line: rgba(143, 125, 255, 0.5);
+  --open: #2ed3a0;
+  --open-ink: #55e2b8;
+  --open-wash: rgba(46, 211, 160, 0.13);
+  --warn: #ffb224;
+  --warn-ink: #ffc65a;
+  --warn-wash: rgba(255, 178, 36, 0.14);
+  --overdue: #ff4f62;
+  --overdue-ink: #ff8592;
+  --overdue-wash: rgba(255, 79, 98, 0.15);
+  --upcoming: #7c8597;
+  --upcoming-ink: #a9b0be;
+  --upcoming-wash: rgba(124, 133, 151, 0.17);
+  --done: #5f6572;
+  --now: #ffffff;
+  --focus: #a89bff;
+  --glow: 1;
+  --shadow-1: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+  --shadow-2: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 16px 40px -16px rgba(0, 0, 0, 0.7);
+  --shadow-3: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 40px 80px -30px rgba(0, 0, 0, 0.85);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #07080b;
+    --panel: #0d0e12;
+    --surface: #121419;
+    --surface-2: #181a20;
+    --surface-3: #1f222a;
+    --line: rgba(255, 255, 255, 0.07);
+    --line-2: rgba(255, 255, 255, 0.11);
+    --line-3: rgba(255, 255, 255, 0.22);
+    --ink: #f1f3f6;
+    --ink-2: #c4c9d2;
+    --muted: #8f95a2;
+    --faint: #626876;
+    --primary: #f4f5f7;
+    --primary-hover: #ffffff;
+    --on-primary: #0b0c0f;
+    --agent: #8f7dff;
+    --agent-ink: #b4a9ff;
+    --agent-wash: rgba(143, 125, 255, 0.13);
+    --agent-line: rgba(143, 125, 255, 0.5);
+    --open: #2ed3a0;
+    --open-ink: #55e2b8;
+    --open-wash: rgba(46, 211, 160, 0.13);
+    --warn: #ffb224;
+    --warn-ink: #ffc65a;
+    --warn-wash: rgba(255, 178, 36, 0.14);
+    --overdue: #ff4f62;
+    --overdue-ink: #ff8592;
+    --overdue-wash: rgba(255, 79, 98, 0.15);
+    --upcoming: #7c8597;
+    --upcoming-ink: #a9b0be;
+    --upcoming-wash: rgba(124, 133, 151, 0.17);
+    --done: #5f6572;
+    --now: #ffffff;
+    --focus: #a89bff;
+    --glow: 1;
+    --shadow-1: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+    --shadow-2: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 16px 40px -16px rgba(0, 0, 0, 0.7);
+    --shadow-3: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 40px 80px -30px rgba(0, 0, 0, 0.85);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  font: 400 15px/1.5 var(--sans);
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "ss01", "cv11";
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.22em;
+}
+button,
+select,
+summary,
+[role="button"] {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+[hidden] {
+  display: none !important;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+code,
+kbd,
+pre,
+.mono {
+  font-family: var(--mono);
+  font-variant-ligatures: none;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.skip {
+  position: fixed;
+  z-index: 100;
+  top: 0.5rem;
+  left: 0.5rem;
+  color: var(--on-primary);
+  background: var(--primary);
+  border-radius: 8px;
+  padding: 0.65rem 1rem;
+  transform: translateY(-200%);
+}
+.skip:focus {
+  transform: none;
+}
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The three-window mark. Each bar is a working window; its cap shows heat. */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  font-weight: 620;
+  font-size: 16px;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+  color: var(--ink);
+}
+.logo {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  align-content: center;
+  justify-content: start;
+  gap: 2.5px;
+  padding-left: 6px;
+  background: linear-gradient(160deg, #2a2d36, #0d0e12 70%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1) inset, 0 6px 16px -6px rgba(0, 0, 0, 0.6);
+}
+.logo i {
+  display: block;
+  width: 12px;
+  height: 3px;
+  border-radius: 1.5px;
+  background: #f1f3f6;
+  border-right: 3px solid var(--open);
+}
+.logo i:nth-child(2) {
+  margin-left: 4px;
+  border-right-color: var(--warn);
+}
+.logo i:nth-child(3) {
+  margin-left: 8px;
+  width: 10px;
+  border-right-color: var(--overdue);
+}
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  background: var(--surface-2);
+  box-shadow: 0 0 0 1px var(--line-2) inset;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.001ms !important;
+  }
+}
