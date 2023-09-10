@@ -5,13 +5,13 @@ databaseId: 20048047
 number: 1
 url: https://github.com/tact-app/reminders/milestone/1
 title: "M1: Act while the window is open"
-state: OPEN
-openIssueCount: 5
-closedIssueCount: 0
+state: CLOSED
+openIssueCount: 0
+closedIssueCount: 5
 dueOn: null
 createdAt: 2026-11-30T15:23:54Z
-updatedAt: 2026-11-30T15:24:22Z
-closedAt: null
+updatedAt: 2026-11-30T17:31:17Z
+closedAt: 2026-11-30T17:31:17Z
 ---
 
 # M1: Act while the window is open
@@ -32,8 +32,8 @@ Planned for v0.1.0.
 
 ## Issues
 
-- [ ] [[REM-1]] — vault: own reminders as versioned Markdown notes
-- [ ] [[REM-2]] — day: see open windows and defer their notifications
-- [ ] [[REM-3]] — agent: manage the same vault from the CLI and MCP
-- [ ] [[REM-4]] — transfer: migrate a selected Apple list in either direction
-- [ ] [[REM-5]] — distribution: run the local service and find its guide
+- [x] [[REM-1]] — vault: own reminders as versioned Markdown notes
+- [x] [[REM-2]] — day: see open windows and defer their notifications
+- [x] [[REM-3]] — agent: manage the same vault from the CLI and MCP
+- [x] [[REM-4]] — transfer: migrate a selected Apple list in either direction
+- [x] [[REM-5]] — distribution: run the local service and find its guide
