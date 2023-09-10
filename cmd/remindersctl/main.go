@@ -16,6 +16,7 @@ import (
 	"go.octolab.org/tact/reminders/internal/control"
 	"go.octolab.org/tact/reminders/internal/core"
 	"go.octolab.org/tact/reminders/internal/mcpserver"
+	"go.octolab.org/tact/reminders/internal/transfer"
 )
 
 const help = `Usage: remindersctl [--url URL] [--json] COMMAND [options]
@@ -30,6 +31,8 @@ snooze ID --until RFC3339                  Defer a notification (--until "" to r
 delete ID                                  Move the note to the vault trash
 notifications                              List signals ready to deliver
 mcp                                        Run an MCP server on stdio
+sync import|export --list NAME|--file PATH [--apply]
+                                           Preview or apply an Apple transfer
 version                                    Print the binary version
 
 Fields: --title, --description, --due, --start, --warn, --deadline hard|soft.
@@ -82,6 +85,9 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) error {
 			return errors.New("mcp takes no arguments")
 		}
 		return mcpserver.Run(ctx, client)
+	}
+	if cmd == "sync" {
+		return transfer.Run(ctx, client, rest, out)
 	}
 	var v any
 	switch cmd {
