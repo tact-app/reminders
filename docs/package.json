@@ -1,16 +1,11 @@
 {
+  "name": "tact-reminders-docs",
+  "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "NODE_OPTIONS=--inspect next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
-  },
-  "dependencies": {
-    "next": "^14.0.4",
-    "nextra": "^2.5.0",
-    "nextra-theme-docs": "^2.13.2",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0"
+    "build": "node scripts/build.mjs",
+    "test": "node --test scripts/site.test.mjs",
+    "serve": "node scripts/serve.mjs"
   }
 }

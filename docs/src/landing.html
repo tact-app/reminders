@@ -1,0 +1,227 @@
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-sky" aria-hidden="true"><i class="glow g1"></i><i class="glow g2"></i><i class="grid-lines"></i></div>
+  <div class="wrap hero-copy">
+    <a class="release-pill" href="./changelog/__RELEASE__/"><b>__RELEASE__</b><span class="pill-long">Local-first reminders for people and their agents</span><span class="pill-short">Release notes</span><i aria-hidden="true">→</i></a>
+    <h1 id="hero-title"><span class="t">See every deadline</span> <span class="nowrap"><span class="hero-chip" aria-hidden="true"><i class="chip-state"><b class="cs1">Open</b><b class="cs2">Approaching</b><b class="cs3">Overdue</b></i><i class="chip-band"><i class="chip-warn"></i><i class="chip-cap"></i></i><i class="chip-now"></i></span> <span class="t">coming.</span></span></h1>
+    <p class="hero-sub">Reminders that stay in view from the day you can start until the day they’re due. Your AI agents read the same timeline and help you make room.</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="./quickstart/">Start locally <span aria-hidden="true">→</span></a>
+      <a class="btn ghost" href="#product">Watch the week <span aria-hidden="true">↓</span></a>
+      <p class="agent-hint">For agents <code id="mcp-command">remindersctl mcp</code><button type="button" class="copy" id="copy-mcp" data-copy="remindersctl mcp">Copy</button></p>
+    </div>
+  </div>
+
+  <div class="wrap stage-wrap">
+    <div class="stage-shell" id="product">
+      <div class="stage-chrome" aria-hidden="true"><span class="lights"><i></i><i></i><i></i></span><span class="url"><b>reminders.localhost</b>:17843</span><span class="chrome-note">Interactive example</span></div>
+      <section class="stage" id="example" aria-labelledby="example-title">
+        <div class="week">
+          <header class="week-head">
+            <div class="week-title">
+              <h2 id="example-title">This week</h2>
+              <p class="week-summary" id="study-summary" aria-live="polite" aria-atomic="true">__SUMMARY__</p>
+            </div>
+            <div class="week-tools">
+              <span class="legend" aria-hidden="true"><span><i class="l-open"></i>Time to act</span><span><i class="l-warn"></i>Warning</span><span><i class="l-red"></i>Overdue</span><span><i class="l-ghost"></i>Proposed</span></span>
+              <button class="tool" id="replay" type="button">Replay</button>
+              <button class="tool" id="reset-example" type="button">Reset</button>
+            </div>
+          </header>
+          <div class="axis" aria-hidden="true"><span class="axis-label">11–17 May 2026 · UTC</span><div class="ticks">__TICKS__<span class="now-handle" id="now-handle"><b id="now-label">Wed 12:00</b></span></div></div>
+          <div id="study-rows" class="study-rows">__ROWS__</div>
+          <div class="time-control">
+            <div class="time-label"><label for="study-range">Drag through the week</label><output id="study-date" for="study-range">Wednesday, May 13</output></div>
+            <input type="range" min="0" max="6" value="2" id="study-range" aria-valuetext="Wednesday, May 13" />
+          </div>
+          <a class="mobile-cue" id="mobile-cue" href="#ask-title" hidden><span class="orb" aria-hidden="true"></span><span id="mobile-cue-text">Claude Code proposes a change</span><b>Review ↓</b></a>
+          <figure class="note-card" aria-labelledby="note-title">
+            <figcaption id="note-title"><span class="file"><i aria-hidden="true"></i><span id="note-name">Choose cover stock.md</span></span><span>Your Obsidian vault · the source of truth</span></figcaption>
+            <pre tabindex="0"><code id="note-code">__NOTE__</code></pre>
+          </figure>
+        </div>
+        <aside class="ask" aria-labelledby="ask-title">
+          <header class="ask-head">
+            <h3 id="ask-title" tabindex="-1"><span class="orb" aria-hidden="true"></span>Ask Tact</h3>
+            <span class="provider">Claude Code · scripted</span>
+          </header>
+          <div class="ask-context">
+            <p class="shared"><i aria-hidden="true"></i>Shared with your agent</p>
+            <strong id="ask-selection">Choose cover stock</strong>
+            <ul class="chips" id="ask-chips" aria-label="Shared context"></ul>
+          </div>
+          <div class="thread" id="thread">
+            <p class="event-line" id="event-line" hidden></p>
+            <p class="bubble human" id="question">Thursday looks crowded. Can you make room?</p>
+            <div class="bubble agent" id="answer-box"><span class="who">Claude Code</span><p id="answer">__ANSWER__</p></div>
+            <button class="propose" id="propose" type="button">Make room for Thursday →</button>
+            <div id="proposal" class="proposal" hidden>
+              <p class="proposal-tag">Proposed · not saved</p>
+              <dl class="diff"><div><dt>Due</dt><dd><del id="prior-due"></del> → <ins id="proposed-due"></ins></dd></div><div><dt>Impact</dt><dd id="impact">3 → 2 deadlines on Thursday</dd></div></dl>
+              <p class="preview-explain">The dashed band previews the change. Both hard deadlines stay put.</p>
+              <div class="proposal-actions"><button id="apply" class="btn primary small" type="button">Apply to example</button><button id="dismiss" class="btn ghost small" type="button">Dismiss</button></div>
+            </div>
+            <p id="decision" role="status" aria-live="polite"></p>
+          </div>
+          <a class="ask-link" href="./agents/">Use your agent <span aria-hidden="true">→</span></a>
+        </aside>
+        <span class="agent-cursor" id="agent-cursor" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 2.5 16 9l-6.2 1.6L7.4 17Z"/></svg><b>Claude Code</b></span>
+      </section>
+    </div>
+    <noscript><p class="no-script">This example shows Wednesday, May 13. Enable JavaScript to move through the week and preview a change.</p></noscript>
+  </div>
+</section>
+
+<section class="works wrap" aria-label="Works with">
+  <p>Works with the tools you already use</p>
+  <ul>
+    <li><b>Claude Code</b><span>Ask &amp; MCP</span></li>
+    <li><b>Codex</b><span>Ask &amp; MCP</span></li>
+    <li><b>Obsidian</b><span>Markdown vault</span></li>
+    <li><b>MCP</b><span>stdio tools</span></li>
+    <li><b>Apple Reminders</b><span>migration</span></li>
+    <li><b>remindersctl</b><span>CLI · JSON</span></li>
+  </ul>
+</section>
+
+<section class="moment wrap" id="windows" aria-labelledby="moment-title">
+  <div class="section-head">
+    <p class="kicker">Why windows</p>
+    <h2 id="moment-title">A notification is a moment.<br><span>A deadline is a window.</span></h2>
+    <p>Classic reminders appear on the due day, ping once and vanish when you swipe them. Tact keeps the work on screen for as long as you can act on it.</p>
+  </div>
+  <div class="compare">
+    <figure class="compare-card before" aria-labelledby="before-title">
+      <figcaption><h3 id="before-title">A due-date reminder</h3><p>One ping on Thursday. Dismiss it and the work is gone until it’s late.</p></figcaption>
+      <div class="mini-week" aria-hidden="true">
+        <div class="mini-days"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span></div>
+        <div class="mini-lane"><i class="ping"></i><i class="sweep"></i></div>
+        <div class="toast-demo"><b>Send print files</b><span>Due today</span></div>
+        <p class="gone">Nothing on screen</p>
+      </div>
+    </figure>
+    <figure class="compare-card after" aria-labelledby="after-title">
+      <figcaption><h3 id="after-title">A Tact working window</h3><p>Visible from Monday. Warns on Wednesday. Snooze quiets the ping, never the work.</p></figcaption>
+      <div class="mini-week" aria-hidden="true">
+        <div class="mini-days"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span></div>
+        <div class="mini-lane"><i class="window"><i class="window-warn"></i></i><i class="sweep"></i></div>
+        <div class="snooze-demo"><b>Snoozed until 18:00</b><span>Still on your timeline</span></div>
+        <p class="kept">Start → Warning → Due</p>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="signals wrap" aria-labelledby="signals-title">
+  <div class="section-head split">
+    <div>
+      <p class="kicker">Signals</p>
+      <h2 id="signals-title">Four signals.<br><span>Zero guesswork.</span></h2>
+    </div>
+    <p>Every reminder heats up on the same rules in the dashboard, the CLI and your agent’s context. Drag the time to see one window change.</p>
+  </div>
+  <div class="anatomy" id="anatomy">
+    <div class="anatomy-top">
+      <p class="state" id="signal-state" aria-live="polite"><b class="sig-open">Open</b><span id="signal-detail">Work can begin. The warning starts Wednesday.</span></p>
+      <div class="segmented" role="radiogroup" aria-label="Deadline type">
+        <label><input type="radio" name="signal-kind" value="hard" checked /><span>Hard deadline</span></label><label><input type="radio" name="signal-kind" value="soft" /><span>Soft deadline</span></label>
+      </div>
+    </div>
+    <div class="anatomy-track" aria-hidden="true">
+      <div class="anatomy-days"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+      <div class="anatomy-lane"><i class="anatomy-band" id="anatomy-band"><i class="anatomy-warn"></i></i><i class="anatomy-now" id="anatomy-now"></i></div>
+      <div class="anatomy-marks"><span style="--x: 14.28%">Start<b>Mon</b></span><span style="--x: 42.85%">Warning<b>Wed</b></span><span style="--x: 71.42%">Due<b>end of Thu</b></span></div>
+    </div>
+    <label class="visually-hidden" for="signal-range">Time in the example week</label>
+    <input type="range" id="signal-range" min="0" max="56" value="20" aria-valuetext="Tuesday 12:00 · Open" />
+    <ol class="signal-legend">
+      <li><i class="s-upcoming"></i><b>Upcoming</b><span>The window hasn’t opened.</span></li>
+      <li><i class="s-open"></i><b>Open</b><span>Work can begin.</span></li>
+      <li><i class="s-warn"></i><b>Approaching</b><span>Warning started. Soft deadlines stay here after due.</span></li>
+      <li><i class="s-red"></i><b>Overdue</b><span>A hard deadline has passed.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="agents wrap" id="agents" aria-labelledby="agents-title">
+  <div class="section-head">
+    <p class="kicker">Agent-native</p>
+    <h2 id="agents-title">Your agents see what you see.<br><span>Nothing changes until you say so.</span></h2>
+    <p>Tact isn’t a chatbot bolted onto a list. The dashboard, the CLI and MCP tools act on the same Markdown records through one local service.</p>
+  </div>
+  <div class="bento">
+    <article class="tile screen-tile">
+      <h3>One shared screen</h3>
+      <p>Each tab shares its view, filters, selection and whole-vault urgency. An agent reads exactly what this tab shows, nothing more.</p>
+      <pre class="code" aria-label="Example shared screen"><code><span class="k">"view"</span>: <span class="s">"today"</span>,
+<span class="k">"selected"</span>: { <span class="k">"title"</span>: <span class="s">"Choose cover stock"</span>,
+              <span class="k">"deadline"</span>: <span class="s">"soft"</span> },
+<span class="k">"attention"</span>: { <span class="k">"counts"</span>: { <span class="k">"red"</span>: <span class="n">1</span>, <span class="k">"amber"</span>: <span class="n">1</span> } },
+<span class="k">"visible"</span>: [ <span class="c">…5 reminders in view order</span> ]</code></pre>
+    </article>
+    <article class="tile review-tile">
+      <h3>Review before write</h3>
+      <p>A proposal is bound to the saved revision. Apply writes once, then reads the note back.</p>
+      <div class="flow" aria-label="Proposal lifecycle">
+        <span>Ask</span><i aria-hidden="true"></i><span class="hl">Proposal</span><i aria-hidden="true"></i><span>Apply</span><i aria-hidden="true"></i><span class="ok">Read back ✓</span>
+      </div>
+      <div class="mini-proposal" aria-hidden="true"><span class="mp-diff"><b>Due</b><del>14 May</del>→<ins>15 May</ins></span><span class="mp-actions"><em>Apply</em><em class="g">Dismiss</em></span></div>
+    </article>
+    <article class="tile terminal-tile">
+      <div class="tile-copy">
+        <h3>Agents can write, too</h3>
+        <p>External agents use the CLI or MCP tools directly. The open dashboard shows the change within seconds and keeps your drafts.</p>
+      </div>
+      <div class="terminal" aria-labelledby="terminal-title">
+        <div class="terminal-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span id="terminal-title">zsh · local simulation</span></div>
+        <pre><code><span class="p">$</span> remindersctl create \
+    --title 'Collect the finished prints' \
+    --start 2026-05-15 --due 2026-05-17</code><code id="external-output" class="out" hidden>✓ Created “Collect the finished prints” · Upcoming
+  Added in vault · shown on the week above</code></pre>
+        <div class="terminal-actions"><button type="button" id="run-external" class="btn primary small">Run in the example ↑</button><p id="external-empty">Adds a reminder to the week above.</p><p id="external-record" hidden>Added to the shared week. Select it to see its note.</p></div>
+      </div>
+      <div class="mini-dash" aria-label="The open dashboard in this example">
+        <p class="mini-dash-head"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><b>Dashboard · This week</b><span id="mini-dash-status">Checks the vault every 2 seconds</span></p>
+        <div class="mini-days" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+        <ul class="mini-rows">
+          <li><span class="mini-title"><span>Choose cover stock</span></span><i class="mini-track"><i class="mini-band amber" style="left: 0; width: 57.14%"></i></i></li>
+          <li><span class="mini-title"><span>Prepare workshop materials</span></span><i class="mini-track"><i class="mini-band upcoming" style="left: 71.43%; width: 28.57%"></i></i></li>
+          <li class="added" id="mini-added" hidden><span class="mini-title"><span>Collect the finished prints</span><b>Added in vault</b></span><i class="mini-track"><i class="mini-band upcoming" style="left: 57.14%; width: 42.86%"></i></i></li>
+        </ul>
+      </div>
+    </article>
+    <article class="tile tools-tile">
+      <h3>Typed tools, one service</h3>
+      <p>Same rules for every caller. No separate agent store.</p>
+      <ul class="tool-list"><li>list_reminders</li><li>get_screen</li><li>create_reminder</li><li>update_reminder</li><li>snooze_reminder</li><li>complete_reminder</li></ul>
+    </article>
+    <article class="tile md-tile">
+      <h3>Your notes are the database</h3>
+      <p>Plain Markdown with frontmatter. Handwritten text and unknown fields survive every edit.</p>
+      <a class="inline-link" href="./markdown/">Markdown and Obsidian →</a>
+    </article>
+  </div>
+</section>
+
+<section class="start wrap" id="guides" aria-labelledby="start-title">
+  <div class="start-card">
+    <div class="start-copy">
+      <h2 id="start-title">Make room for<br>what matters.</h2>
+      <p>Run Tact on your own machine with a vault you choose. Bring your reminders and the agents you already use.</p>
+      <div class="hero-actions"><a class="btn primary" href="./quickstart/">Read the quick start <span aria-hidden="true">→</span></a><a class="btn ghost" href="./agents/">Connect an agent</a></div>
+    </div>
+    <div class="terminal start-terminal">
+      <div class="terminal-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>From a checkout</span><button type="button" class="copy" data-copy="make install &amp;&amp; source bin/activate&#10;reminders --vault &quot;$HOME/Tact Demo&quot; --init-templates">Copy</button></div>
+      <pre><code><span class="p">$</span> make install &amp;&amp; source bin/activate
+<span class="p">$</span> reminders --vault "$HOME/Tact Demo" --init-templates
+<span class="c">→ open http://reminders.localhost:17843</span></code></pre>
+    </div>
+  </div>
+  <nav class="guide-grid" aria-label="Guides">
+    <a href="./quickstart/"><b>Quick start</b><span>Your first working window, from start to due.</span></a>
+    <a href="./windows/"><b>Windows and signals</b><span>When to act and what needs attention.</span></a>
+    <a href="./agents/"><b>Agent access</b><span>One shared context, from Ask to MCP.</span></a>
+    <a href="./markdown/"><b>Markdown and Obsidian</b><span>Your notes, fields and templates.</span></a>
+    <a href="./apple/"><b>Apple migration</b><span>Bring existing reminders along.</span></a>
+    <a href="./changelog/__RELEASE__/"><b>Release notes</b><span>What ships in __RELEASE__.</span></a>
+  </nav>
+</section>

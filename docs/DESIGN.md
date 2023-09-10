@@ -1,6 +1,6 @@
 ---
 name: Tact Reminders
-version: v3
+version: v1
 description: See every deadline coming. Reminders as working windows that heat up toward their deadline, shared with your AI agents.
 themes:
   dark:
