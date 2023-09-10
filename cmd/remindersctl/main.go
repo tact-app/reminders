@@ -33,6 +33,7 @@ notifications                              List signals ready to deliver
 mcp                                        Run an MCP server on stdio
 sync import|export --list NAME|--file PATH [--apply]
                                            Preview or apply an Apple transfer
+skill show|info|export|install|status      Show or install the agent skills
 version                                    Print the binary version
 
 Fields: --title, --description, --due, --start, --warn, --deadline hard|soft.
@@ -48,7 +49,7 @@ func main() {
 			return
 		}
 		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+		os.Exit(exitCode(err))
 	}
 }
 
@@ -76,6 +77,10 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) error {
 		return err
 	}
 	cmd, rest := args[0], args[1:]
+	if cmd == "skill" {
+		// Works offline: no service address is needed.
+		return runSkill(rest, out, stderr, *asJSON)
+	}
 	client, err := control.New(*address)
 	if err != nil {
 		return err
