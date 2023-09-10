@@ -16,7 +16,7 @@ Open `http://127.0.0.1:4173/`. `SITE_URL` sets the origin and the base path of c
 - `../internal/web/static/assets/` supplies the wordmark styles, font files and licenses shared with the service. The example week and reminder on the site are fictional.
 - `dist/` is the generated Pages artifact. Source and asset links are relative to each exported page; `404.html` links from the site's own path, since Pages serves it at any depth.
 
-The 1200 × 630 social preview is rendered from the live landing. With a local preview running and an existing Playwright Chromium installation, set `PLAYWRIGHT_CORE` to its entry point and run `node docs/scripts/social-preview.mjs http://127.0.0.1:4173/`. Set `CHROME` to use a system Chromium executable. The version in the masthead comes from the script's `.masthead:after` rule.
+The 1200 × 630 social preview `public/og.png` is rendered from the built landing: the headline with the release pill over the scripted week, with the agent's proposal on it. Serve the site and run `node docs/scripts/social-preview.mjs http://127.0.0.1:4173/`; it uses the playwright-core of `tests/` (`npm --prefix tests ci`) or `PLAYWRIGHT_CORE`, and `CHROME` for a system Chromium. The version comes from the release pill, so build the site with the new note first.
 
 ## Keep the release accurate
 

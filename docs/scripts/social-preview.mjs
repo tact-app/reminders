@@ -1,26 +1,39 @@
+// Renders docs/public/og.png, the 1200 × 630 social preview, from the live
+// landing: the headline over the scripted week with the agent's proposal on
+// it. Usage: node docs/scripts/social-preview.mjs [http://127.0.0.1:4173/]
+// PLAYWRIGHT_CORE names playwright-core's entry (tests/node_modules has one);
+// CHROME names a system Chromium.
 import { fileURLToPath } from "node:url";
-const { chromium } = await import(process.env.PLAYWRIGHT_CORE || "playwright-core");
+const core = process.env.PLAYWRIGHT_CORE || fileURLToPath(new URL("../../tests/node_modules/playwright-core/index.mjs", import.meta.url));
+const { chromium } = await import(core);
 const browser = await chromium.launch({
   ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}),
   headless: true,
 });
 try {
+  // laid out at 1440 px, the width the landing is designed for, and scaled
+  // down to 1200 × 630
   const page = await browser.newPage({
-    viewport: { width: 1200, height: 630 },
-    deviceScaleFactor: 1,
+    viewport: { width: 1440, height: 756 },
+    deviceScaleFactor: 1200 / 1440,
+    reducedMotion: "reduce",
   });
   await page.goto(process.argv[2] || "http://127.0.0.1:4173/", { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
   await page.addStyleTag({
     content: `
-    .masthead{margin-top:16px;min-height:49px}.masthead nav,.hero .actions,.reset,.time-control,.source-section,.guide-index,.foot,.week-summary,.proposal-trigger{display:none}
-    .masthead:after{content:"v0.1.0";font:500 14px var(--mono);color:var(--muted);padding-right:12px}
-    .hero{padding-block:20px 15px;display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:40px;text-align:left}
-    .hero h1{font-size:53px}.hero>p{font-size:17px;margin:0}.sample-header{padding-block:7px}
-    .week,.ask{padding-block:10px}.study-row{min-height:48px}.sample{border-radius:10px}.study-row:not(:first-child),.sample-hint,.agent-guide-link{display:none}.ask .answer{font-size:12px;line-height:1.5;margin-top:12px}
+    .masthead nav, .hero-actions, .hero-sub, .stage-chrome .chrome-note, .ask-link, #mobile-cue { display: none !important; }
+    .hero { padding-top: 0 !important; }
+    .hero-copy { padding-top: 22px !important; padding-bottom: 0 !important; }
+    .release-pill { margin-bottom: 14px !important; }
+    #hero-title { font-size: 64px !important; margin-bottom: 26px !important; }
+    .stage-wrap { margin-top: 0 !important; }
   `,
   });
-  await page.locator(".ask .answer").evaluate(el => el.textContent="Move the flexible deadline to Friday. Both hard deadlines stay on Thursday.");
+  // the agent's proposal: a dashed band moves the flexible deadline off Thursday
+  await page.locator("#propose").click();
+  await page.locator("#proposal").waitFor({ state: "visible" });
+  await page.waitForTimeout(400);
   await page.screenshot({ path: fileURLToPath(new URL("../public/og.png", import.meta.url)) });
 } finally {
   await browser.close();
