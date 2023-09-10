@@ -2,9 +2,10 @@ version: 2
 
 updates:
   - package-ecosystem: github-actions
-    directory: /
+    directories: [ '/', '/.github/actions/*' ]
     schedule:
-      interval: daily
+      interval: weekly
+      day: monday
       time: '05:00'
       timezone: UTC
     labels:
@@ -14,12 +15,12 @@ updates:
     commit-message:
       prefix: 'ci/cd'
       include: 'scope'
-    open-pull-requests-limit: 30
 
   - package-ecosystem: gomod
     directory: /
     schedule:
-      interval: daily
+      interval: weekly
+      day: monday
       time: '05:00'
       timezone: UTC
     labels:
@@ -29,12 +30,12 @@ updates:
     commit-message:
       prefix: 'feat'
       include: 'scope'
-    open-pull-requests-limit: 30
 
   - package-ecosystem: npm
     directory: /docs/
     schedule:
-      interval: daily
+      interval: weekly
+      day: monday
       time: '05:00'
       timezone: UTC
     labels:
@@ -44,12 +45,33 @@ updates:
     commit-message:
       prefix: 'docs'
       include: 'scope'
-    open-pull-requests-limit: 30
 
+  # playwright-core of the browser flows: its version pins the Chromium that
+  # ci installs, so an update moves both
+  - package-ecosystem: npm
+    directory: /tests/
+    schedule:
+      interval: weekly
+      day: monday
+      time: '05:00'
+      timezone: UTC
+    labels:
+      - 'type: improvement'
+      - 'scope: test'
+      - 'scope: deps'
+    commit-message:
+      prefix: 'test'
+      include: 'scope'
+
+  # the go tool directive requires tool modules as // indirect, which version
+  # updates skip, so this entry only raises security updates; a native fix is
+  # dependabot/dependabot-core#12050 (tracked in octomation/go-module#546),
+  # until then update with `make go-tools-update`
   - package-ecosystem: gomod
     directory: /tools/
     schedule:
-      interval: daily
+      interval: weekly
+      day: monday
       time: '05:00'
       timezone: UTC
     labels:
@@ -59,4 +81,4 @@ updates:
     commit-message:
       prefix: 'tools'
       include: 'scope'
-    open-pull-requests-limit: 30
+    open-pull-requests-limit: 0

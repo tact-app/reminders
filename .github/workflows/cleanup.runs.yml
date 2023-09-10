@@ -2,25 +2,30 @@ name: Workflow runs cleanup
 
 on:
   schedule:
-    - cron: 0 6 1 * * # at 06:00 on day-of-month 1, UTC
+    # a day after the caches cleanup, so its run and the warmup stay readable
+    # until then
+    - cron: 0 6 2 * * # at 06:00 on day-of-month 2, UTC
 
   workflow_call:
 
   workflow_dispatch:
     inputs:
       pattern:
-        description: The name of workflow to clean.
+        description: Delete completed runs of this workflow, or All workflows.
         type: choice
         options:
           - All
+          - Continuous delivery
           - Continuous integration
           - Documentation delivery
-          - Release delivery
+          - Pull request caches cleanup
+          - Repository doctor
           - Stale issues cleanup
+          - Tools validation
           - Workflow caches cleanup
           - Workflow caches warmup
           - Workflow runs cleanup
-        default: Workflow runs cleanup
+        default: All
         required: true
       dry_run:
         description: Only log actions, do not perform any delete operations.
@@ -32,16 +37,19 @@ on:
         default: manual healthcheck
         required: true
 
+permissions:
+  contents: read
+
 jobs:
   delete:
     name: Deleting
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       actions: write
 
     steps:
       - name: Delete workflow runs
-        uses: Mattraks/delete-workflow-runs@v2.0.6
+        uses: Mattraks/delete-workflow-runs@b3018382ca039b53d238908238bd35d1fb14f8ee # v2.1.0
         with:
           token: ${{ github.token }}
           repository: ${{ github.repository }}
@@ -51,31 +59,19 @@ jobs:
               && github.event.inputs.pattern
               || ''
             }}
-          dry_run: ${{ fromJSON('["", "true"]')[github.event.inputs.dry_run == 'true'] }}
+          dry_run: ${{ inputs.dry_run && 'true' || 'false' }}
           retain_days: 0
           keep_minimum_runs: 0
-      - name: Finishing workflow runs deletion
-        run: |
-          gh run list \
-            -R '${{ github.repository }}' \
-            --status completed \
-            --limit 100 \
-            --json databaseId \
-            --jq '.[] | .databaseId' |
-            xargs -n1 --no-run-if-empty gh run delete -R '${{ github.repository }}'
-        if: github.event.inputs.pattern == 'All'
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
 
   notify:
     name: Notifying
     needs: [ delete ]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     if: failure() || success()
 
     steps:
       - name: Checkout the repository
-        uses: actions/checkout@v4.1.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0 }
 
       - name: Send notification

@@ -1,46 +1,63 @@
 version: 2
 
-# a template: the generated project replaces the names below
-project_name: service
+project_name: reminders
 
 archives:
-  - id: service
-    ids:
-      - server
-      - client
+  - id: reminders
+    ids: [reminders, remindersctl]
     files:
       - LICENSE
+      - skills/reminders/**
+      - skills/sync/**
     formats: [tar.gz]
     name_template: "{{.ProjectName}}_{{.Version}}_{{.Os}}-{{.Arch}}"
 
 # brews is deprecated upstream, but it is the only GoReleaser generator of a
-# Formula (as octopot/indexit and octomation/maintainer). Keep GoReleaser
-# pinned in CI.
+# Formula, and only a Formula has the service block that brew services runs:
+# one package for the service and its client, as octomation/maintainer and
+# octomation/pulse ship theirs. Keep GoReleaser pinned in CI.
 brews:
-  - name: service
-    ids: [service]
+  - name: reminders
+    ids: [reminders]
     # a prerelease tag (vX.Y.Z-rcN) leaves the tap as it is
     skip_upload: auto
     commit_author:
       use_github_app_token: true
-    description: "Template for a typical service written on Go."
+    description: Reminders with working windows in your Markdown vault, for you and your agents
+    license: MIT
     directory: Formula
-    homepage: https://go-service.octolab.org/
+    homepage: https://reminders.octolab.org/
     repository:
       owner: octolab
       name: homebrew-tap
       token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
     install: |
-      bin.install "server"
-      bin.install "client"
+      bin.install "reminders"
+      bin.install "remindersctl"
+      pkgshare.install "skills"
       prefix.install_metafiles
+    service: |
+      run macos: [opt_bin/"reminders"]
+      keep_alive true
+      working_dir Dir.home
+      log_path var/"log/reminders.log"
+      error_log_path var/"log/reminders.log"
+    caveats: |
+      The service reads the vault named in ~/.config/tact-reminders/service.json,
+      for example {"vault":"/absolute/path/to/your/vault","folder":"Reminders"};
+      without it, ~/.local/share/tact-reminders/vault.
+      Start the local service as your normal user:
+        brew services start octolab/tap/reminders
+      Then open http://reminders.localhost:17843/
+      Teach Claude Code or Codex to use it:
+        remindersctl skill install --agent claude-code,codex
     test: |
-      system "#{bin}/server", "--help"
-      system "#{bin}/client", "--help"
+      system "#{bin}/reminders", "version"
+      system "#{bin}/remindersctl", "version"
 
 builds:
-  - id: server
-    binary: server
+  - id: reminders
+    binary: reminders
     env:
       - CGO_ENABLED=0
     flags:
@@ -52,10 +69,10 @@ builds:
       - darwin
       - linux
     ldflags:
-      - -s -w -X main.version={{.Version}} -X main.commit={{.Commit}} -X main.date={{.Date}}
-    main: ./cmd/server
-  - id: client
-    binary: client
+      - -s -w -X go.octolab.org/tact/reminders/internal/buildinfo.Version=v{{.Version}}
+    main: ./cmd/reminders
+  - id: remindersctl
+    binary: remindersctl
     env:
       - CGO_ENABLED=0
     flags:
@@ -67,28 +84,16 @@ builds:
       - darwin
       - linux
     ldflags:
-      - -s -w -X main.version={{.Version}} -X main.commit={{.Commit}} -X main.date={{.Date}}
-    main: ./cmd/client
+      - -s -w -X go.octolab.org/tact/reminders/internal/buildinfo.Version=v{{.Version}}
+    main: ./cmd/remindersctl
 
 checksum: { name_template: checksums.txt }
 
-dockers_v2:
-  - id: server
-    ids: [server]
-    images: ['ghcr.io/octomation/go-service']
-    tags:
-      - '{{.Tag}}'
-      - 'v{{.Major}}'
-      - 'v{{.Major}}.{{.Minor}}'
-      - '{{ if not .Prerelease }}latest{{ end }}'
-    extra_files: [deploy/config.toml, LICENSE]
-    labels:
-      org.opencontainers.image.revision: '{{.FullCommit}}'
-      org.opencontainers.image.created: '{{.Date}}'
-      org.opencontainers.image.version: '{{.Version}}'
-    platforms: [linux/amd64, linux/arm64]
-
 release:
-  # the repository comes from the git remote; a prerelease tag (vX.Y.Z-rcN)
-  # is published as a prerelease, never as Latest
+  # the repository comes from the git remote; the title from the release note,
+  # see .github/scripts/release.mjs render
+  name_template: '{{ envOrDefault "RELEASE_TITLE" .Tag }}'
+  # a prerelease tag is published as a prerelease, never as Latest
   prerelease: auto
+  preflight:
+    fail_on_error: true

@@ -1,4 +1,3 @@
-.dockerignore   export-ignore
 .gitattributes  export-ignore
 .gitignore      export-ignore
 .gitkeep        export-ignore
@@ -13,8 +12,8 @@
 Makefile        export-ignore
 Taskfile        export-ignore
 *.md            export-ignore
+/skills/**      -export-ignore
 
-/tests/         export-ignore
 testdata/       export-ignore
 *_test.go       export-ignore
 
