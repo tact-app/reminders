@@ -118,6 +118,7 @@ Start a new agent session. Ask for `/reminders` or `/sync` in Claude Code, `$rem
 After upgrading Tact, replace the skills with the new binary’s copies:
 
 ```sh
+brew upgrade octolab/tap/reminders
 remindersctl skill install --agent claude-code,codex --replace
 ```
 
@@ -128,3 +129,14 @@ To see what your agents load, run `remindersctl skill status`. It checks user an
 `skill status` exits with `1` when a copy is incompatible or was edited after `remindersctl` installed it. `--exact` also fails on a copy that differs from this release and on a plugin that does not hold exactly the binary’s skills. Use `remindersctl skill status --agent claude-code,codex --exact` to require a matching reminders skill for both agents: without `--agent`, finding no copies is not an error. A missing sync skill is a note; `--skill sync` requires it too.
 
 `remindersctl skill show` prints the reminders skill and `--skill sync` the other one, `remindersctl skill info` gives the version, range and digest of each (`--json` prints one object per skill), and `remindersctl skill export -o DIR` writes both into any directory as `DIR/reminders` and `DIR/sync`.
+
+### Or get them from the OctoLab catalog
+
+The [OctoLab skills catalog](https://skills.octolab.org/) holds the skills of the latest stable release in the `reminders` plugin of the `octolab` marketplace: the agents load them as **reminders:reminders** and **reminders:sync**. Use it if you prefer your agent’s own plugin manager.
+
+| Agent | Install | Update |
+| --- | --- | --- |
+| Claude Code | `claude plugin marketplace add octolab/skills`, then `claude plugin install reminders@octolab` | `claude plugin update reminders@octolab` |
+| Codex | `codex plugin marketplace add octolab/skills`, then `codex plugin add reminders@octolab` | `codex plugin marketplace upgrade octolab`, then `codex plugin add reminders@octolab` |
+
+The catalog follows the latest release, so an update can bring skills newer than your binary. Keep one copy per agent: a plugin and a copy in `~/.claude/skills` both load in Claude Code, a plugin and a copy in `~/.agents/skills` both load in Codex, and the agent may follow the older one. `remindersctl skill status` points out such duplicates and a plugin that lacks one of the skills.

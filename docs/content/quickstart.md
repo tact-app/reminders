@@ -1,25 +1,28 @@
 ---
 title: Quick start
-description: Build Tact Reminders, open a local vault and create a first working window.
+description: Install Tact Reminders, open a local vault and create a first working window.
 ---
 
 # Quick start
 
 Tact runs on your computer. The service manages Markdown files in a vault that you choose. The browser dashboard, CLI and MCP tools all talk to that service.
 
-## Build and run
+## Install and run
 
-Build both binaries, the service `reminders` and its client `remindersctl`, from a checkout with Go 1.27 or newer:
+Install both binaries, the service `reminders` and its client `remindersctl`, with Homebrew on macOS or Linux:
 
 ```sh
-git clone https://github.com/tact-app/reminders.git
-cd reminders
-make setup
-make install
-source bin/activate
+brew install --formula octolab/tap/reminders
 ```
 
-Give the service a new vault for your first run:
+Or use the install script, which checks the archive against the release checksums, or Go 1.27 or newer:
+
+```sh
+curl -sSfL https://install.octolab.org/reminders | sh -s -- -b ~/.local/bin v0.1.0
+go install go.octolab.org/tact/reminders/cmd/...@v0.1.0
+```
+
+Archives for macOS and Linux on `amd64` and `arm64` are on the [release page](https://github.com/tact-app/reminders/releases/tag/v0.1.0). Give the service a new vault for your first run:
 
 ```sh
 reminders --vault "$HOME/Tact Demo" --init-templates
@@ -81,3 +84,11 @@ To give a no-argument launch a persistent configuration, save a JSON object to `
 ```
 
 Without a configuration or explicit vault, the service uses `$XDG_DATA_HOME/tact-reminders/vault` or `~/.local/share/tact-reminders/vault`. An optional `listen` string sets the loopback address. Command-line options override the corresponding config values. Try the configuration by running `reminders` without options.
+
+With Homebrew on macOS, run the service under your account, without root. It starts again after a restart, reads the configuration above and writes its log to `$(brew --prefix)/var/log/reminders.log`.
+
+```sh
+brew services start octolab/tap/reminders
+```
+
+Restart it with `brew services restart octolab/tap/reminders` after you change the configuration.
