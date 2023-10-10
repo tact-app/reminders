@@ -246,3 +246,54 @@ test('a go.mod without a go line cannot be checked', () => fixture({ 'go.mod': '
   assert.equal(result.status, 1)
   assert.equal(result.stderr, 'tool-pins: go.mod: no go line to check the Go versions against\n')
 }))
+
+test('go-version stable is allowed inside closed vanity hub regions only', () => fixture({
+  '.github/workflows/cd.hub.yml': `jobs:
+  links:
+    steps:
+      # hub:link:vanity v1
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: stable
+          cache: false
+      # /hub:link:vanity
+  # hub:publish:vanity v1
+  vanity:
+    steps:
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: stable
+          cache: false
+  # /hub:publish:vanity
+`,
+  '.github/workflows/hub-check.yml': `jobs:
+  hub-check:
+    steps:
+      # hub:check:vanity v1
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: stable
+          cache: false
+      # /hub:check:vanity
+      # hub:check:vanity v1
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: 1.x
+      # /hub:check:vanity
+      # hub:check:vanity v1
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: stable
+      # hub:check:install v1
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: stable
+      # /hub:check:install
+`,
+}, ({ cwd }) => {
+  assert.deepEqual(toolPins(cwd).errors, [
+    '.github/workflows/hub-check.yml:13: go-version 1.x, go.mod is on Go 1.27; pin 1.27.x',
+    '.github/workflows/hub-check.yml:18: go-version stable, go.mod is on Go 1.27; pin 1.27.x',
+    '.github/workflows/hub-check.yml:22: go-version stable, go.mod is on Go 1.27; pin 1.27.x',
+  ])
+}))
