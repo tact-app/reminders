@@ -11,6 +11,8 @@ metadata:
   version: "0.1.0"
   tool: reminders
   tool-version-range: ">=0.1.0 <0.2.0"
+  summary: Import or export reminders between a Tact vault and an Apple Reminders list or a portable JSON file with remindersctl.
+  platforms: macos linux
 ---
 
 # Transfer reminders
