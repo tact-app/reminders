@@ -19,10 +19,8 @@ archives:
 brews:
   - name: reminders
     ids: [reminders]
-    # a prerelease tag (vX.Y.Z-rcN) leaves the tap as it is
-    skip_upload: auto
-    commit_author:
-      use_github_app_token: true
+    # cd.hub.yml publishes the Formula after the GitHub release.
+    skip_upload: true
     description: Reminders with working windows in your Markdown vault, for you and your agents
     license: MIT
     directory: Formula
@@ -30,7 +28,6 @@ brews:
     repository:
       owner: octolab
       name: homebrew-tap
-      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
     install: |
       bin.install "reminders"
       bin.install "remindersctl"
