@@ -1,4 +1,4 @@
-// Renders docs/public/og.png, the 1200 × 630 social preview, from the live
+// Renders docs/public/thumb.png, the 1200 × 630 social preview, from the live
 // landing: the headline over the scripted week with the agent's proposal on
 // it. Usage: node docs/scripts/social-preview.mjs [http://127.0.0.1:4173/]
 // PLAYWRIGHT_CORE names playwright-core's entry (tests/node_modules has one);
@@ -34,7 +34,7 @@ try {
   await page.locator("#propose").click();
   await page.locator("#proposal").waitFor({ state: "visible" });
   await page.waitForTimeout(400);
-  await page.screenshot({ path: fileURLToPath(new URL("../public/og.png", import.meta.url)) });
+  await page.screenshot({ path: fileURLToPath(new URL("../public/thumb.png", import.meta.url)) });
 } finally {
   await browser.close();
 }
