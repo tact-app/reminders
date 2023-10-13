@@ -160,7 +160,7 @@ jobs:
           "$binary" skill status --agent claude-code,codex --exact
           "$binary" skill status --agent claude-code,codex --exact --json | jq -se '
             length == 4
-            and ([.[] | [.agent, .skill]] | sort) == [["claude-code", "reminders"], ["claude-code", "sync"], ["codex", "reminders"], ["codex", "sync"]]
+            and ([.[] | [.agent, .skill]] | sort) == [["claude-code", "cli"], ["claude-code", "sync"], ["codex", "cli"], ["codex", "sync"]]
             and all(.[]; .scope == "user" and .release_match == "exact"
               and .integrity == "intact" and .ownership == "reminders")'
 
@@ -234,7 +234,7 @@ jobs:
             version="$(awk '
               NR > 1 && /^---[[:space:]]*$/ { exit }
               /^  version:/ { gsub(/["\047]/, "", $2); print $2; exit }
-            ' skills/reminders/SKILL.md)"
+            ' skills/cli/SKILL.md)"
             if [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+- ]]; then
               enabled=false
             fi
@@ -247,7 +247,7 @@ jobs:
           command: check
           event-file: ${{ github.event_path }}
           tool: reminders
-          skills: reminders sync
+          skills: cli sync
           platforms: macos linux
           embedded: 'true'
           binary: remindersctl

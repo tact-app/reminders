@@ -7,7 +7,7 @@ archives:
     ids: [reminders, remindersctl]
     files:
       - LICENSE
-      - skills/reminders/**
+      - skills/cli/**
       - skills/sync/**
     formats: [tar.gz]
     name_template: "{{.ProjectName}}_{{.Version}}_{{.Os}}-{{.Arch}}"

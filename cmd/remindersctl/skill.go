@@ -60,7 +60,7 @@ const skillHelp = `Usage: remindersctl skill COMMAND [options]
 
 Shows or installs the agent skills for this release.
 
-The reminders skill teaches coding agents such as Claude Code and Codex to
+The cli skill teaches coding agents such as Claude Code and Codex to
 use remindersctl; the sync skill moves reminders between Apple Reminders and
 the vault. Both ship inside the binary and match its version. These commands
 work offline and never contact the service.
@@ -298,7 +298,7 @@ func skillInfo(load func() ([]bundle, error), args []string, out, stderr io.Writ
 func skillExport(load func() ([]bundle, error), args []string, out, stderr io.Writer) error {
 	f := newSkillFlags("export",
 		"Write the skills into a directory, each into a folder named after it, with an\n"+
-			"ownership marker next to its SKILL.md: -o skills writes skills/reminders and\n"+
+			"ownership marker next to its SKILL.md: -o skills writes skills/cli and\n"+
 			"skills/sync.\n\n"+
 			"A new or empty folder is written. --replace replaces a copy that remindersctl\n"+
 			"installed and nobody changed since; any other folder is left alone. A sync\n"+
@@ -459,6 +459,7 @@ func skillInstall(load func() ([]bundle, error), args []string, out, stderr io.W
 			}
 		}
 	}
+	warnLegacyCLI(out, env, agents, picked)
 	if failed {
 		return errors.New("the skills were not installed everywhere")
 	}
@@ -474,6 +475,21 @@ func skillInstall(load func() ([]bundle, error), args []string, out, stderr io.W
 	return err
 }
 
+// Old standalone copies can still be loaded alongside cli. Plugin contents
+// are checked separately against the complete set of embedded skills.
+func warnLegacyCLI(out io.Writer, env skill.Env, agents []string, picked []bundle) {
+	for _, b := range picked {
+		if b.name != "cli" {
+			continue
+		}
+		for _, loc := range skill.Locations(env, b.tool, b.tool) {
+			if loc.Scope != "plugin" && slices.Contains(agents, loc.Agent) && skill.OfTool(loc.Path, b.tool) {
+				_, _ = fmt.Fprintf(out, "%s: old reminders skill at %s; check for edits and move it outside the skills directory after verifying cli.\n", agentNames[loc.Agent], loc.Path)
+			}
+		}
+	}
+}
+
 // pluginGap is what a plugin of the tool lacks or holds beyond the skills of
 // this binary.
 type pluginGap struct {
@@ -487,7 +503,7 @@ func skillStatus(load func() ([]bundle, error), args []string, out, stderr io.Wr
 			"Looks in the user's and the project's skills of Claude Code and Codex, and\n"+
 			"in their reminders plugins. Fails when a copy is incompatible with this\n"+
 			"binary, was changed after remindersctl installed it, or no copy exists for a\n"+
-			"requested --agent: of the reminders skill, or of a skill --skill names.\n"+
+			"requested --agent: of the cli skill, or of a skill --skill names.\n"+
 			"With --exact, also when a copy differs from this release or a plugin does\n"+
 			"not hold exactly the skills of this binary. Duplicate copies, a sync\n"+
 			"folder of another tool and a missing sync skill are only reported.\n"+
@@ -528,7 +544,7 @@ func skillStatus(load func() ([]bundle, error), args []string, out, stderr io.Wr
 		for _, loc := range skill.Locations(env, main.tool, b.name) {
 			switch {
 			case !slices.Contains(agents, loc.Agent):
-			case b.name != main.name && loc.Scope != "plugin" && !skill.OfTool(loc.Path, main.tool):
+			case loc.Scope != "plugin" && !skill.OfTool(loc.Path, main.tool):
 				foreign = append(foreign, loc)
 			default:
 				copies = append(copies, skill.Inspect(loc, b.digest, buildinfo.Version))
@@ -557,7 +573,7 @@ func skillStatus(load func() ([]bundle, error), args []string, out, stderr io.Wr
 			gaps = append(gaps, g)
 		}
 	}
-	// A requested agent needs the reminders skill and the skills --skill
+	// A requested agent needs the cli skill and the skills --skill
 	// names; other skills it lacks are only reported.
 	required := []string{main.name}
 	if f.changed["skill"] {
@@ -572,6 +588,7 @@ func skillStatus(load func() ([]bundle, error), args []string, out, stderr io.Wr
 		}
 	} else {
 		printStatus(out, picked, required, env, copies, foreign, gaps, agents)
+		warnLegacyCLI(out, env, agents, picked)
 	}
 	return statusError(copies, gaps, agents, required, *exact, requested)
 }

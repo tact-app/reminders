@@ -36,7 +36,7 @@ func TestEmbedded(t *testing.T) {
 		}
 	}
 	assert.ElementsMatch(t, found, skills.Names)
-	assert.Equal(t, tool, skills.Names[0])
+	assert.Equal(t, []string{"cli", "sync"}, skills.Names)
 	for i, name := range skills.Names {
 		want, err := skill.Digest(os.DirFS(name))
 		require.NoError(t, err, name)
@@ -76,7 +76,7 @@ func TestRanges(t *testing.T) {
 		compatibility, _ := fm.String("compatibility")
 		return meta, compatibility
 	}
-	meta, compatibility := metadata(skills.Reminders())
+	meta, compatibility := metadata(skills.CLI())
 	declared := meta["tool-version-range"]
 	if compatibility != "" {
 		assert.Contains(t, compatibility, declared)

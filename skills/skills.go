@@ -6,15 +6,15 @@ import (
 	"io/fs"
 )
 
-//go:embed reminders sync
+//go:embed cli sync
 var files embed.FS
 
 // Names lists the skills that ship with remindersctl, the main skill first.
 // Each is a directory here and in the catalog's reminders plugin.
-var Names = []string{"reminders", "sync"}
+var Names = []string{"cli", "sync"}
 
-// Reminders returns the reminders skill with SKILL.md at its root.
-func Reminders() fs.FS { return Skill("reminders") }
+// CLI returns the cli skill with SKILL.md at its root.
+func CLI() fs.FS { return Skill(Names[0]) }
 
 // Skill returns the named skill with SKILL.md at its root.
 func Skill(name string) fs.FS {

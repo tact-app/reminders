@@ -98,7 +98,11 @@ Use `list_reminders` or `get_reminder` to read, and `create_reminder` to add a r
 
 ## Skills
 
-`remindersctl` ships two agent skills that teach Claude Code, Codex and other coding agents to work with Tact. **reminders** covers the CLI, the MCP tools and the service. **sync** covers [Apple migration](apple.md), including preview, apply and conflicts. Both are written for one release and travel inside the binary, so the copy you install matches your `remindersctl` exactly.
+`remindersctl` ships two agent skills that teach Claude Code, Codex and other coding agents to work with Tact. **cli** covers the CLI, the MCP tools and the service. **sync** covers [Apple migration](apple.md), including preview, apply and conflicts. Both are written for one release and travel inside the binary, so the copy you install matches your `remindersctl` exactly.
+
+Run `remindersctl skill info` to check the names in your binary. In v0.1.0 the CLI guide is called `reminders`. With a binary that lists `cli`, verify the new installation and check any old standalone `skills/reminders` directory for edits before moving it outside the agent’s skill directories. The installer leaves it intact. Update plugin copies through the plugin manager.
+
+If another tool such as maintainer already owns `skills/cli`, use the plugins to keep `reminders:cli` and `maintainer:cli` separate. A standalone installation cannot replace another tool’s copy, even with `--replace`.
 
 ### Install them from the binary
 
@@ -107,11 +111,11 @@ remindersctl skill install --agent claude-code
 remindersctl skill install --agent codex
 ```
 
-The skills go to `~/.claude/skills/reminders` and `~/.claude/skills/sync` for Claude Code (or under `$CLAUDE_CONFIG_DIR/skills`), and to `~/.agents/skills/reminders` and `~/.agents/skills/sync` for Codex. Add `--project` to install them into the current directory for one repository only, and `--skill reminders` or `--skill sync` to install one of them. This works offline and never contacts the service.
+The skills go to `~/.claude/skills/cli` and `~/.claude/skills/sync` for Claude Code (or under `$CLAUDE_CONFIG_DIR/skills`), and to `~/.agents/skills/cli` and `~/.agents/skills/sync` for Codex. Add `--project` to install them into the current directory for one repository only, and `--skill cli` or `--skill sync` to install one of them. This works offline and never contacts the service.
 
-A `sync` folder that another tool installed stays as it is: `install` skips it with a note and installs the reminders skill. Only `--skill sync` fails on it, as on any folder of another installer.
+A `sync` folder that another tool installed stays as it is: `install` skips it with a note and installs the `cli` skill. Only `--skill sync` fails on it, as on any folder of another installer.
 
-Start a new agent session. Ask for `/reminders` or `/sync` in Claude Code, `$reminders` or `$sync` in Codex, or describe what you want: the agent loads a skill when it fits.
+Start a new agent session. Ask for `/cli` or `/sync` in Claude Code, `$cli` or `$sync` in Codex, or describe what you want: the agent loads a skill when it fits.
 
 ### Keep them in step
 
@@ -126,13 +130,13 @@ remindersctl skill install --agent claude-code,codex --replace
 
 To see what your agents load, run `remindersctl skill status`. It checks user and project copies of both skills for Claude Code and Codex, the `reminders` plugins of both agents and the legacy Codex skill directory. For each copy it reports whether it is compatible with your binary and whether it matches the binary’s skill; for copies that `remindersctl` installed it also detects edits. It warns when one agent loads more than one copy of a skill. A binary built from a working tree reports version `dev` and leaves compatibility unknown.
 
-`skill status` exits with `1` when a copy is incompatible or was edited after `remindersctl` installed it. `--exact` also fails on a copy that differs from this release and on a plugin that does not hold exactly the binary’s skills. Use `remindersctl skill status --agent claude-code,codex --exact` to require a matching reminders skill for both agents: without `--agent`, finding no copies is not an error. A missing sync skill is a note; `--skill sync` requires it too.
+`skill status` exits with `1` when a copy is incompatible or was edited after `remindersctl` installed it. `--exact` also fails on a copy that differs from this release and on a plugin that does not hold exactly the binary’s skills. Use `remindersctl skill status --agent claude-code,codex --exact` to require a matching `cli` skill for both agents: without `--agent`, finding no copies is not an error. A missing sync skill is a note; `--skill sync` requires it too.
 
-`remindersctl skill show` prints the reminders skill and `--skill sync` the other one, `remindersctl skill info` gives the version, range and digest of each (`--json` prints one object per skill), and `remindersctl skill export -o DIR` writes both into any directory as `DIR/reminders` and `DIR/sync`.
+`remindersctl skill show` prints the `cli` skill and `--skill sync` the other one, `remindersctl skill info` gives the version, range and digest of each (`--json` prints one object per skill), and `remindersctl skill export -o DIR` writes both into any directory as `DIR/cli` and `DIR/sync`.
 
 ### Or get them from the OctoLab catalog
 
-The [OctoLab skills catalog](https://skills.octolab.org/) holds the skills of the latest stable release in the `reminders` plugin of the `octolab` marketplace: the agents load them as **reminders:reminders** and **reminders:sync**. Use it if you prefer your agent’s own plugin manager.
+The [OctoLab skills catalog](https://skills.octolab.org/) holds the skills of the latest stable release in the `reminders` plugin of the `octolab` marketplace: check the installed version. The renamed skills load as **reminders:cli** and **reminders:sync**. In v0.1.0 use **reminders:reminders** and **reminders:sync**. Use it if you prefer your agent’s own plugin manager.
 
 | Agent | Install | Update |
 | --- | --- | --- |

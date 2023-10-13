@@ -20,11 +20,11 @@ Use [docs/DESIGN.md](docs/DESIGN.md) when changing the dashboard, its shared tok
 
 The service owns the reminder actions and their time semantics. Browser UI, CLI and MCP all read and change the same vault through the service. Test a new capability through its normal entry points. Preserve handwritten Markdown, unknown frontmatter and stable note identity. Check local-day arithmetic across DST and fixed instants with an explicit offset.
 
-For day-to-day operations from a checkout, read [the reminders skill](skills/reminders/SKILL.md) or [the Apple transfer skill](skills/sync/SKILL.md). An MCP client can start `remindersctl mcp` and discover its tools without any API key; [agent access](docs/content/agents.md) includes the client configuration.
+For day-to-day operations from a checkout, read [the cli skill](skills/cli/SKILL.md) or [the Apple transfer skill](skills/sync/SKILL.md). An MCP client can start `remindersctl mcp` and discover its tools without any API key; [agent access](docs/content/agents.md) includes the client configuration.
 
 ## Binaries
 
-Tact Reminders ships two binaries from one module, `go.octolab.org/tact/reminders`: the service `reminders` (`cmd/reminders`) and its client `remindersctl` (`cmd/remindersctl`). Both go into every archive and the one Formula; `make install` and `make go-build` build both into `bin/<os>/<arch>/`, and `source bin/activate` puts them on `PATH`. `remindersctl` embeds the two agent skills, `reminders` and `sync`, for its own version: `remindersctl skill info --json` reports their digests, which the release compares with the archives and the catalog.
+Tact Reminders ships two binaries from one module, `go.octolab.org/tact/reminders`: the service `reminders` (`cmd/reminders`) and its client `remindersctl` (`cmd/remindersctl`). Both go into every archive and the one Formula; `make install` and `make go-build` build both into `bin/<os>/<arch>/`, and `source bin/activate` puts them on `PATH`. `remindersctl` embeds the two agent skills, `cli` and `sync`, for its own version: `remindersctl skill info --json` reports their digests, which the release compares with the archives and the catalog.
 
 ## Local services
 

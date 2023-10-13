@@ -175,14 +175,14 @@ flowchart TB
   GoReleaser marks it as a prerelease and sends `make_latest: false`.
   All four hub publishers skip candidates.
 - **The agent skills ship with the release.** Every directory of `skills/`
-  with a `SKILL.md`, `skills/reminders/` and `skills/sync/`, is embedded
+  with a `SKILL.md`, `skills/cli/` and `skills/sync/`, is embedded
   in `remindersctl` and packed into every archive; `release.mjs skill` checks that
   the source, the archives and `remindersctl skill info` hold the same skills
   with the same digests, and `release.mjs check` that the `metadata.version`
   of each is the tag. The stable `skills` job in `cd.hub.yml`
   uses [skills-action](https://github.com/octomation/skills-action) pinned
   by commit. Check, link and publish use `tool: reminders` and
-  `skills: reminders sync`. The App signs the catalog commit for
+  `skills: cli sync`. The App signs the catalog commit for
   `plugins/reminders/` at `reminders--vX.Y.Z`. After publication, compare the
   catalog with the release client using
   `node .github/scripts/release.mjs skill --catalog reminders--vX.Y.Z --binary <path-to-remindersctl>`.

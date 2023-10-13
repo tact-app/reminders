@@ -166,14 +166,14 @@ test('a release tag requires the version of every skill of its commit', () => re
     git('commit', '-m', 'Skills')
     git('tag', '-f', '-a', 'v9.9.9', '-m', 'Annotated release fixture')
   }
-  skill('reminders', '9.9.8')
+  skill('cli', '9.9.8')
   skill('sync', '9.9.9')
   writeFileSync(join(cwd, 'skills/skills.go'), 'package skills\n')
   tag()
   const stderr = run('check', 'v9.9.9', '--local').stderr
-  assert.match(stderr, /skills\/reminders\/SKILL\.md: metadata\.version is 9\.9\.8, not 9\.9\.9/)
+  assert.match(stderr, /skills\/cli\/SKILL\.md: metadata\.version is 9\.9\.8, not 9\.9\.9/)
   assert.doesNotMatch(stderr, /sync|skills\.go/)
-  skill('reminders', '9.9.9')
+  skill('cli', '9.9.9')
   skill('sync', '9.9.8')
   tag()
   assert.match(run('check', 'v9.9.9', '--local').stderr, /skills\/sync\/SKILL\.md: metadata\.version is 9\.9\.8/)
@@ -207,9 +207,9 @@ test('a release tag requires the version of every skill of its commit', () => re
 test('skill compares the catalog with the source or the binary and needs release archives', () => fixture(({ cwd, run, withEnv }) => {
   // The test vector shared with internal/skill and the octolab/skills catalog.
   const vector = 'sha256:64ce802d5cef2c789ce95d306c9fcce6779c6e8166339ae47634e7f8b265a34b'
-  mkdirSync(join(cwd, 'skills/reminders/references'), { recursive: true })
-  writeFileSync(join(cwd, 'skills/reminders/SKILL.md'), 'hello\n')
-  writeFileSync(join(cwd, 'skills/reminders/references/a.md'), 'a')
+  mkdirSync(join(cwd, 'skills/cli/references'), { recursive: true })
+  writeFileSync(join(cwd, 'skills/cli/SKILL.md'), 'hello\n')
+  writeFileSync(join(cwd, 'skills/cli/references/a.md'), 'a')
   mkdirSync(join(cwd, 'skills/testdata'))
   writeFileSync(join(cwd, 'skills/skills.go'), 'package skills\n')
 
@@ -233,27 +233,27 @@ if (blob) { const hex = blob[1] === 'empty' ? '' : blob[1]; process.stdout.write
 process.stderr.write('HTTP 404: Not Found'); process.exit(1)
 `)
   chmodSync(join(bin, 'gh'), 0o755)
-  writeFileSync(join(bin, 'remindersctl'), `#!/bin/sh\nprintf '%s\\n' '{"name":"reminders","digest":"${vector}"}' '{"name":"sync","digest":"sha256:r"}'\n`)
+  writeFileSync(join(bin, 'remindersctl'), `#!/bin/sh\nprintf '%s\\n' '{"name":"cli","digest":"${vector}"}' '{"name":"sync","digest":"sha256:r"}'\n`)
   chmodSync(join(bin, 'remindersctl'), 0o755)
   withEnv({ PATH: `${bin}:${process.env.PATH}` })
 
-  catalog({ 'reminders/SKILL.md': 'hello\n', 'reminders/references/a.md': 'a' })
+  catalog({ 'cli/SKILL.md': 'hello\n', 'cli/references/a.md': 'a' })
   const ok = run('skill', '--catalog', 'reminders--v9.9.9')
   assert.equal(ok.status, 0, ok.stderr)
-  assert.match(ok.stdout, new RegExp(`the source and the catalog at reminders--v9.9.9: reminders ${vector}`))
+  assert.match(ok.stdout, new RegExp(`the source and the catalog at reminders--v9.9.9: cli ${vector}`))
   assert.match(run('skill', '--catalog', 'reminders--v9.9.9', '--binary', join(bin, 'remindersctl')).stderr,
     /octolab\/skills@reminders--v9\.9\.9: no sync skill, the binary has sha256:r/)
   assert.match(run('skill', '--catalog', 'reminders--v0.0.0').stderr, /not readable: HTTP 404/)
   assert.match(run('skill', '--catalog', '').stderr, /--catalog needs the catalog tag/)
 
-  catalog({ 'reminders/SKILL.md': 'hello\n', 'reminders/references/a.md': 'b', 'sync/SKILL.md': 'r' })
+  catalog({ 'cli/SKILL.md': 'hello\n', 'cli/references/a.md': 'b', 'sync/SKILL.md': 'r' })
   const stderr = run('skill', '--catalog', 'reminders--v9.9.9').stderr
-  assert.match(stderr, /the reminders skill is sha256:\w+, the source has sha256:64ce/)
+  assert.match(stderr, /the cli skill is sha256:\w+, the source has sha256:64ce/)
   assert.match(stderr, /the sync skill is not in the source/)
 
-  catalog({ 'reminders/SKILL.md': 'hello\n' }, [{ path: 'plugins/reminders/skills/reminders/link', type: 'blob', mode: '120000', sha: 'l' }])
+  catalog({ 'cli/SKILL.md': 'hello\n' }, [{ path: 'plugins/reminders/skills/cli/link', type: 'blob', mode: '120000', sha: 'l' }])
   assert.match(run('skill', '--catalog', 'reminders--v9.9.9').stderr, /symbolic links and submodules are not allowed/)
-  catalog({ 'reminders/SKILL.md': 'hello\n', 'reminders/.hidden': '' })
+  catalog({ 'cli/SKILL.md': 'hello\n', 'cli/.hidden': '' })
   assert.match(run('skill', '--catalog', 'reminders--v9.9.9').stderr, /dotfiles and symbolic links are not allowed/)
 
   assert.match(run('skill').stderr, /dist: no release archives/)

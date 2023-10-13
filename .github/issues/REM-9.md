@@ -29,11 +29,11 @@ Keep the reminders plugin and its release tags stable while renaming the primary
 
 ## Acceptance criteria
 
-- [ ] The client and archives ship cli and sync in that order. The tool and plugin remain reminders.
-- [ ] Check, link and publish use the same ordered list with remindersctl and MCP support.
-- [ ] Document the rename, preserve existing installations and warn about old standalone copies. Protect another tool’s cli.
-- [ ] Cover both agent integrations and catalog comparison. Keep published versions intact.
-- [ ] AGENTS.md fits the project budget and directs releases to maintainer:release.
+- [x] The client and archives ship cli and sync in that order. The tool and plugin remain reminders.
+- [x] Check, link and publish use the same ordered list with remindersctl and MCP support.
+- [x] Document the rename, preserve existing installations and warn about old standalone copies. Protect another tool’s cli.
+- [x] Cover both agent integrations and catalog comparison. Keep published versions intact.
+- [x] AGENTS.md fits the project budget and directs releases to maintainer:release.
 
 ## Out of scope
 

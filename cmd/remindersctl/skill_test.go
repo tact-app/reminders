@@ -54,7 +54,7 @@ func TestSkill_offline(t *testing.T) {
 	t.Setenv("REMINDERS_URL", "::not a url")
 	out, err := cli(t, "skill", "show")
 	require.NoError(t, err)
-	assert.Contains(t, out, "name: reminders")
+	assert.Contains(t, out, "name: cli")
 
 	out, err = cli(t, "--json", "skill", "show", "--file", "SKILL.md", "--skill", "sync")
 	require.NoError(t, err)
@@ -109,7 +109,7 @@ func TestSkill_info(t *testing.T) {
 	out, err = cli(t, "skill", "info", "--skill", "sync")
 	require.NoError(t, err)
 	assert.Contains(t, out, "sync skill:")
-	assert.NotContains(t, out, "reminders skill:")
+	assert.NotContains(t, out, "cli skill:")
 	assert.Contains(t, out, "binary:")
 }
 
@@ -128,17 +128,17 @@ func TestSkill_export(t *testing.T) {
 	out, err = cli(t, "skill", "export", "-o", "one", "--skill", "sync")
 	require.NoError(t, err)
 	assert.Contains(t, out, filepath.Join("one", "sync"))
-	assert.NoDirExists(t, filepath.Join("one", "reminders"))
+	assert.NoDirExists(t, filepath.Join("one", "cli"))
 
 	// -o of an earlier release named the skill's own folder: a copy there is
 	// refused, not filled with more skills.
-	copyDir := filepath.Join("skills", "reminders")
+	copyDir := filepath.Join("skills", "cli")
 	before, err := skill.CopyDigest(os.DirFS(copyDir))
 	require.NoError(t, err)
 	out, err = cli(t, "skill", "export", "-o", copyDir, "--replace")
 	assert.Equal(t, 1, code(err))
 	assert.ErrorContains(t, err, "holds a skill itself; pass the directory that holds the skills instead")
-	assert.NoDirExists(t, filepath.Join(copyDir, "reminders"))
+	assert.NoDirExists(t, filepath.Join(copyDir, "cli"))
 	after, err := skill.CopyDigest(os.DirFS(copyDir))
 	require.NoError(t, err)
 	assert.Equal(t, before, after)
@@ -156,8 +156,8 @@ func TestSkill_installAndStatus(t *testing.T) {
 
 	out, err := cli(t, "skill", "install", "--agent", "claude-code,codex")
 	require.NoError(t, err)
-	assert.Contains(t, out, filepath.Join(home, ".claude", "skills", "reminders"))
-	assert.Contains(t, out, filepath.Join(home, ".agents", "skills", "reminders"))
+	assert.Contains(t, out, filepath.Join(home, ".claude", "skills", "cli"))
+	assert.Contains(t, out, filepath.Join(home, ".agents", "skills", "cli"))
 
 	out, err = cli(t, "skill", "install", "--agent", "codex")
 	require.NoError(t, err)
@@ -214,7 +214,7 @@ func TestSkill_statusReleaseVersion(t *testing.T) {
 	sandbox(t)
 	original := buildinfo.Version
 	t.Cleanup(func() { buildinfo.Version = original })
-	main, err := loadBundle(skills.Reminders())
+	main, err := loadBundle(skills.CLI())
 	require.NoError(t, err)
 	buildinfo.Version = "v" + main.version
 
@@ -222,7 +222,7 @@ func TestSkill_statusReleaseVersion(t *testing.T) {
 	require.NoError(t, err)
 	out, err := cli(t, "skill", "status", "--agent", "claude-code", "--exact")
 	require.NoError(t, err)
-	assert.Contains(t, out, "remindersctl v"+main.version+" ships the reminders skill "+main.version)
+	assert.Contains(t, out, "remindersctl v"+main.version+" ships the cli skill "+main.version)
 	assert.Contains(t, out, "compatible with this binary, same as this release, installed by remindersctl, intact")
 
 	v, ok := skill.ParseVersion(main.version)
@@ -255,20 +255,20 @@ func TestSkill_statusCodexPlugin(t *testing.T) {
 
 	out, err := cli(t, "skill", "status", "--agent", "codex", "--exact")
 	require.NoError(t, err, "the plugin copies are the agent's copies")
-	assert.Contains(t, out, "Codex plugin: reminders@octolab ~/.codex/plugins/cache/octolab/reminders/0.2.2/skills/reminders")
+	assert.Contains(t, out, "Codex plugin: reminders@octolab ~/.codex/plugins/cache/octolab/reminders/0.2.2/skills/cli")
 	assert.Contains(t, out, "Codex plugin: reminders@octolab ~/.codex/plugins/cache/octolab/reminders/0.2.2/skills/sync")
 	assert.Contains(t, out, "same as this release, installed by another tool")
 	assert.NotContains(t, out, "holds no")
 
-	_, err = cli(t, "skill", "install", "--agent", "codex", "--skill", "reminders")
+	_, err = cli(t, "skill", "install", "--agent", "codex", "--skill", "cli")
 	require.NoError(t, err)
 	out, err = cli(t, "skill", "status", "--agent", "codex")
 	require.NoError(t, err)
-	assert.Contains(t, out, "Codex loads 2 copies of the reminders skill")
+	assert.Contains(t, out, "Codex loads 2 copies of the cli skill")
 	assert.NotContains(t, out, "copies of the sync skill")
 }
 
-// A plugin of an earlier release holds the reminders skill alone: only
+// A plugin of an earlier release holds the cli skill alone: only
 // --exact fails on it.
 func TestSkill_statusPluginWithoutSync(t *testing.T) {
 	for _, agent := range []string{"claude-code", "codex"} {
@@ -284,7 +284,7 @@ func TestSkill_statusPluginWithoutSync(t *testing.T) {
 				dir = filepath.Join(home, ".claude", "plugins", "cache", "octolab", "reminders", "0.5.2")
 				claudePlugin(t, home, dir)
 			}
-			plugin(t, dir, "reminders")
+			plugin(t, dir, "cli")
 
 			out, err := cli(t, "skill", "status", "--agent", agent)
 			require.NoError(t, err, "a plugin without the sync skill is a note")
@@ -295,7 +295,7 @@ func TestSkill_statusPluginWithoutSync(t *testing.T) {
 			assert.Equal(t, 1, code(err), "the plugin must hold every skill of the binary")
 			assert.ErrorContains(t, err, "holds no sync skill")
 
-			_, err = cli(t, "skill", "status", "--agent", agent, "--exact", "--skill", "reminders")
+			_, err = cli(t, "skill", "status", "--agent", agent, "--exact", "--skill", "cli")
 			assert.ErrorContains(t, err, "holds no sync skill", "--skill does not narrow what a plugin must hold")
 
 			_, err = cli(t, "skill", "status", "--agent", agent, "--skill", "sync")
@@ -352,8 +352,8 @@ func TestSkill_foreignSync(t *testing.T) {
 	out, err := cli(t, "skill", "install", "--agent", "claude-code")
 	require.NoError(t, err, "a foreign sync is skipped")
 	assert.Contains(t, out, "left "+foreign+" alone: it holds a sync skill of another tool")
-	assert.Contains(t, out, "installed the reminders skill")
-	assert.Contains(t, out, "/reminders in Claude Code")
+	assert.Contains(t, out, "installed the cli skill")
+	assert.Contains(t, out, "/cli in Claude Code")
 	assert.NotContains(t, out, "/sync in")
 
 	out, err = cli(t, "skill", "install", "--agent", "claude-code", "--skill", "sync")
@@ -368,7 +368,7 @@ func TestSkill_foreignSync(t *testing.T) {
 	require.NoError(t, err)
 	assert.Len(t, records[skill.Copy](t, out), 1)
 
-	// A missing sync next to the reminders skill is a note.
+	// A missing sync next to the cli skill is a note.
 	require.NoError(t, os.RemoveAll(foreign))
 	out, err = cli(t, "skill", "status", "--agent", "claude-code", "--exact")
 	require.NoError(t, err)
@@ -382,12 +382,12 @@ func TestSkill_installHint(t *testing.T) {
 	home := sandbox(t)
 	out, err := cli(t, "skill", "install", "--agent", "codex", "--project")
 	require.NoError(t, err)
-	assert.Contains(t, out, hint+"$reminders and $sync in Codex.\n")
+	assert.Contains(t, out, hint+"$cli and $sync in Codex.\n")
 	assert.NotContains(t, out, "Claude Code")
 
 	out, err = cli(t, "skill", "install", "--agent", "claude-code", "--project")
 	require.NoError(t, err)
-	assert.Contains(t, out, hint+"/reminders and /sync in Claude Code.\n")
+	assert.Contains(t, out, hint+"/cli and /sync in Claude Code.\n")
 	assert.NotContains(t, out, "Codex")
 
 	foreign := filepath.Join(home, ".claude", "skills", "sync")
@@ -397,35 +397,35 @@ func TestSkill_installHint(t *testing.T) {
 	out, err = cli(t, "skill", "install", "--agent", "claude-code,codex")
 	require.NoError(t, err)
 	assert.Contains(t, out, "left "+foreign+" alone")
-	assert.Contains(t, out, hint+"/reminders in Claude Code, $reminders and $sync in Codex.\n")
+	assert.Contains(t, out, hint+"/cli in Claude Code, $cli and $sync in Codex.\n")
 
-	out, err = cli(t, "skill", "install", "--agent", "codex,claude-code", "--skill", "reminders")
+	out, err = cli(t, "skill", "install", "--agent", "codex,claude-code", "--skill", "cli")
 	require.NoError(t, err, "copies found in place are named too")
 	assert.Contains(t, out, "already holds")
-	assert.Contains(t, out, hint+"$reminders in Codex, /reminders in Claude Code.\n")
+	assert.Contains(t, out, hint+"$cli in Codex, /cli in Claude Code.\n")
 }
 
 func TestSkill_statusAmbiguousCodexPlugin(t *testing.T) {
 	home := sandbox(t)
 	codex := filepath.Join(home, ".codex")
 	for _, version := range []string{"1.9.0", "1.10.0", "1.11x"} {
-		dir := filepath.Join(codex, "plugins", "cache", "octolab", "reminders", version, "skills", "reminders")
+		dir := filepath.Join(codex, "plugins", "cache", "octolab", "reminders", version, "skills", "cli")
 		require.NoError(t, os.MkdirAll(filepath.Dir(dir), 0o755))
-		require.NoError(t, os.CopyFS(dir, skills.Reminders()))
+		require.NoError(t, os.CopyFS(dir, skills.CLI()))
 	}
 	require.NoError(t, os.WriteFile(filepath.Join(codex, "config.toml"),
 		[]byte("[plugins.\"reminders@octolab\"]\n"), 0o644))
 
-	out, err := cli(t, "skill", "status", "--agent", "codex", "--skill", "reminders")
+	out, err := cli(t, "skill", "status", "--agent", "codex", "--skill", "cli")
 	require.NoError(t, err, "without --exact an ambiguous copy is only reported")
 	assert.Contains(t, out, "Codex plugin: reminders@octolab")
 	assert.Contains(t, out, "match with this release unknown")
 	assert.Contains(t, out, "Codex's pick among 1.10.0, 1.11x, 1.9.0 depends on the order on disk; remove the stale ones")
 
-	_, err = cli(t, "skill", "status", "--agent", "codex", "--exact", "--skill", "reminders")
+	_, err = cli(t, "skill", "status", "--agent", "codex", "--exact", "--skill", "cli")
 	assert.Equal(t, 1, code(err), "an ambiguous copy is never an exact match")
 
-	out, err = cli(t, "skill", "status", "--agent", "codex", "--json", "--skill", "reminders")
+	out, err = cli(t, "skill", "status", "--agent", "codex", "--json", "--skill", "cli")
 	require.NoError(t, err)
 	var c skill.Copy
 	require.NoError(t, json.Unmarshal([]byte(out), &c))
@@ -438,9 +438,9 @@ func TestSkill_statusAmbiguousCodexPluginWithoutCopy(t *testing.T) {
 	codex := filepath.Join(home, ".codex")
 	cache := filepath.Join(codex, "plugins", "cache", "octolab", "reminders")
 	for _, version := range []string{"1.10.0", "1.11x"} {
-		dir := filepath.Join(cache, version, "skills", "reminders")
+		dir := filepath.Join(cache, version, "skills", "cli")
 		require.NoError(t, os.MkdirAll(filepath.Dir(dir), 0o755))
-		require.NoError(t, os.CopyFS(dir, skills.Reminders()))
+		require.NoError(t, os.CopyFS(dir, skills.CLI()))
 	}
 	// The pick of the cycle holds no skill at all.
 	require.NoError(t, os.MkdirAll(filepath.Join(cache, "1.9.0"), 0o755))
@@ -449,7 +449,7 @@ func TestSkill_statusAmbiguousCodexPluginWithoutCopy(t *testing.T) {
 	_, err := cli(t, "skill", "install", "--agent", "codex")
 	require.NoError(t, err)
 
-	out, err := cli(t, "skill", "status", "--agent", "codex", "--json", "--skill", "reminders")
+	out, err := cli(t, "skill", "status", "--agent", "codex", "--json", "--skill", "cli")
 	require.NoError(t, err)
 	var plugin *skill.Copy
 	for _, line := range bytes.Split(bytes.TrimSpace([]byte(out)), []byte("\n")) {
@@ -460,10 +460,10 @@ func TestSkill_statusAmbiguousCodexPluginWithoutCopy(t *testing.T) {
 		}
 	}
 	require.NotNil(t, plugin, "the ambiguous plugin stays listed without a copy")
-	assert.Equal(t, filepath.Join(cache, "1.9.0", "skills", "reminders"), plugin.Path)
+	assert.Equal(t, filepath.Join(cache, "1.9.0", "skills", "cli"), plugin.Path)
 	assert.Equal(t, []string{"1.10.0", "1.11x", "1.9.0"}, plugin.AmbiguousVersions)
 
-	out, err = cli(t, "skill", "status", "--agent", "codex", "--exact", "--skill", "reminders")
+	out, err = cli(t, "skill", "status", "--agent", "codex", "--exact", "--skill", "cli")
 	assert.Equal(t, 1, code(err), "an exact user copy does not hide the ambiguity")
 	assert.Contains(t, out, "unreadable SKILL.md")
 	assert.Contains(t, out, "depends on the order on disk")
@@ -664,4 +664,38 @@ func shellWords(s string) ([]string, error) {
 		words = append(words, word.String())
 	}
 	return words, nil
+}
+
+func TestSkillRename(t *testing.T) {
+	home := sandbox(t)
+	root := filepath.Join(home, ".agents", "skills")
+	put := func(name, tool string) string {
+		dir := filepath.Join(root, name)
+		require.NoError(t, os.MkdirAll(dir, 0o755))
+		path := filepath.Join(dir, "SKILL.md")
+		text := "---\nname: " + name + "\nmetadata:\n  tool: " + tool + "\n---\nlocal edits"
+		require.NoError(t, os.WriteFile(path, []byte(text), 0o644))
+		t.Cleanup(func() {
+			got, err := os.ReadFile(path)
+			require.NoError(t, err)
+			assert.Equal(t, text, string(got))
+		})
+		return dir
+	}
+	old := put("reminders", "reminders")
+	put("cli", "maintainer")
+	out, err := cli(t, "skill", "install", "--agent", "codex", "--replace")
+	assert.Equal(t, 1, code(err))
+	assert.Contains(t, out, "old reminders skill at "+old)
+	assert.Contains(t, out, "was not installed by remindersctl")
+	out, err = cli(t, "skill", "status", "--agent", "codex", "--exact")
+	assert.Equal(t, 1, code(err))
+	assert.Contains(t, out, "a cli skill of another tool")
+	assert.Contains(t, out, "old reminders skill at "+old)
+	out, err = cli(t, "skill", "status", "--agent", "codex", "--json", "--skill", "cli")
+	assert.Equal(t, 1, code(err))
+	assert.Empty(t, out)
+	out, err = cli(t, "skill", "status", "--agent", "codex", "--skill", "sync")
+	require.NoError(t, err)
+	assert.NotContains(t, out, "old reminders skill")
 }
