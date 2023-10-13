@@ -172,30 +172,22 @@ flowchart TB
   `brews`.
 - A tag with a prerelease suffix, such as `v0.2.0-rc1`, is published as a
   prerelease that never becomes *Latest*: with `release.prerelease: auto`
-  GoReleaser marks it so and sends `make_latest: false`. `skip_upload: auto`
-  on `brews` leaves the Formula in the tap as it is, and the `skill`,
-  `vanity` and `install` jobs skip it, so the catalogs keep stable releases
-  only.
+  GoReleaser marks it as a prerelease and sends `make_latest: false`.
+  All four hub publishers skip candidates.
 - **The agent skills ship with the release.** Every directory of `skills/`
   with a `SKILL.md`, `skills/reminders/` and `skills/sync/`, is embedded
   in `remindersctl` and packed into every archive; `release.mjs skill` checks that
   the source, the archives and `remindersctl skill info` hold the same skills
   with the same digests, and `release.mjs check` that the `metadata.version`
-  of each is the tag. For a stable tag, the `skill` job then runs
-  [octomation/skills-action](https://github.com/octomation/skills-action),
-  pinned to a release tag: it copies the skills from the tag into the
-  catalog's plugin `plugins/reminders/`, with a commit signed as the App and
-  a tag `reminders--vX.Y.Z`. The job downloads the Linux archive of the
-  release and `release.mjs skill --catalog reminders--vX.Y.Z --binary …`
-  reads the plugin at that tag back through the GitHub API: a skill missing,
-  extra or with another digest than `skill info --json` of the release binary
-  fails the job. The catalog token
-  is minted separately, from the same App installed on `octolab/skills`: the
-  tap token is scoped to the tap. The job is separate so that a failed
-  publication can be rerun alone (`gh run rerun <run-id> --failed`) while the
-  release stays as it is; the action is idempotent. Dependabot proposes the
-  action's next release with its release note; review the note before
-  accepting it.
+  of each is the tag. The stable `skills` job in `cd.hub.yml`
+  uses [skills-action](https://github.com/octomation/skills-action) pinned
+  by commit. Check, link and publish use `tool: reminders` and
+  `skills: reminders sync`. The App signs the catalog commit for
+  `plugins/reminders/` at `reminders--vX.Y.Z`. After publication, compare the
+  catalog with the release client using
+  `node .github/scripts/release.mjs skill --catalog reminders--vX.Y.Z --binary <path-to-remindersctl>`.
+  A missing, extra or changed skill fails the comparison. Retry a failed
+  publication with `gh run rerun <run-id> --failed`. Keep published tags frozen.
 - **The module goes to go.octolab.org.** For a stable tag, the `vanity` job
   runs [octomation/vanity-action](https://github.com/octomation/vanity-action),
   pinned to a release tag: it writes the entry of
