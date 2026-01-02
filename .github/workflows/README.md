@@ -121,15 +121,16 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-  tag([push v* tag]) --> check[check the tag and its note] --> signature[GitHub verifies the tag] --> secrets[check release secrets] --> token[mint the tap token] --> pages[resolve the Pages URL] --> render[render the note]
+  tag([push v* tag]) --> check[check the tag and its note] --> signature[GitHub verifies the tag] --> secrets[check release secrets] --> preview[check the stable announcement] --> pages[resolve the Pages URL] --> render[render the note]
   render --> go[set up Go, restore the release build cache, make tools] --> test[release-verify and tests] --> publish[goreleaser release]
   publish --> release[(GitHub release: body and title from the note)]
-  publish --> tap[(Formula in the tap)]
+  archives --> tap[(Formula in the tap)]
   publish --> archives[check the skills in the archives]
   archives --> skill[skill job: publish the skills, stable tags only] --> catalog[(octolab/skills)]
   publish --> vanity[vanity job: publish the module, stable tags only] --> modules[(octolab/vanity)]
   publish --> install[install job: publish the installer, stable tags only] --> installer[(octolab/install)]
-  skill & vanity & install --> notify[notify]
+  archives --> announcements[Changelog and personal site, stable tags only]
+  skill & vanity & install & tap & announcements --> notify[notify]
 ```
 
 - **A release is a curated note plus a tag.** Write `docs/content/changelog/<tag>.md`:
@@ -146,7 +147,7 @@ flowchart TB
   push, `make go-deps-tidy verify`. The first steps here repeat the tag check
   against `origin` for pushes that bypassed the hook, check that GitHub
   verifies the tag's signature (`release.mjs signature`; the catalog refuses an
-  unverified tag, by then too late to replace it), then mint the tap token, all
+  unverified tag), then check the stable announcement and release secrets
   before Go is even installed.
 - **The note becomes the release.** `release.mjs render` strips the frontmatter
   and the H1, makes site links absolute from the Pages URL and hands the title
@@ -173,7 +174,9 @@ flowchart TB
 - A tag with a prerelease suffix, such as `v0.2.0-rc1`, is published as a
   prerelease that never becomes *Latest*: with `release.prerelease: auto`
   GoReleaser marks it as a prerelease and sends `make_latest: false`.
-  All four hub publishers skip candidates.
+  All hub publishers skip candidates. Before publishing a stable release,
+  CD checks the tagged note and picture with the pinned changelog action.
+
 - **The agent skills ship with the release.** Every directory of `skills/`
   with a `SKILL.md`, `skills/cli/` and `skills/sync/`, is embedded
   in `remindersctl` and packed into every archive; `release.mjs skill` checks that
@@ -217,6 +220,18 @@ flowchart TB
   what a Formula downloads, so the Formula needs no step to clear it.
 - A manual run on a branch builds a snapshot and publishes nothing, but still
   checks the skill in the archives; on a tag it publishes, as a tag push does.
+
+### Release announcements
+
+The Hubs workflow links to `octolab/changelog` and sends announcements to
+both `octolab/changelog` and `octopot/kamil.samigullin.info`. Each site has
+its own matrix job. Both use the same tag and channel links.
+
+To announce a missed stable release, run
+`gh workflow run cd.hub.yml --ref main -f tag=v0.1.1` with its tag.
+This refreshes the other four hub cards too. It leaves the GitHub release,
+archives and tag intact. Verify the dated record and preview in both
+repositories and wait for both deployments. Retry failed jobs only.
 
 ## docs
 
@@ -279,6 +294,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
+  preflight --> changelogs[check both changelog tokens and admissions]
   doctor[compare with GitHub: default branch, workflows, Pages, site smoke test, go.octolab.org imports, secrets, tool pins, goreleaser config] --> preflight[check release secrets] --> token[mint the tap token] & catalog[mint the catalog token] & vanity[mint the vanity token] & installer[mint the installer token]
 ```
 
@@ -294,7 +310,8 @@ flowchart LR
   the preflight step checks the ones a release needs, and minting the tap and
   catalog tokens proves the App is still installed on the tap, on
   `octolab/skills`, on `octolab/vanity` and on `octolab/install` with write
-  access.
+  access. The doctor also checks both changelog tokens and verifies
+  admission by repository ID in each organization’s `PUB_CHANGELOG`.
   Locally, `gh` sees the organization secrets shared with the repository.
 
 ## caches

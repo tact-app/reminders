@@ -85,6 +85,24 @@ jobs:
           private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
           owner: octolab
           repositories: install
+      - name: Mint the changelog token
+        id: changelog
+        if: (success() || failure()) && steps.preflight.outcome == 'success'
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
+          private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
+          owner: octolab
+          repositories: changelog
+      - name: Mint the kamil.samigullin.info token
+        id: personal
+        if: (success() || failure()) && steps.preflight.outcome == 'success'
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
+          private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
+          owner: octopot
+          repositories: kamil.samigullin.info
       - name: Verify channel admission
         if: ${{ !cancelled() && steps.preflight.outcome == 'success' }}
         shell: bash
@@ -93,6 +111,8 @@ jobs:
           BREW_TOKEN: ${{ steps.brew.outputs.token }}
           INSTALL_TOKEN: ${{ steps.install.outputs.token }}
           SKILLS_TOKEN: ${{ steps.skills.outputs.token }}
+          CHANGELOG_TOKEN: ${{ steps.changelog.outputs.token }}
+          PERSONAL_TOKEN: ${{ steps.personal.outputs.token }}
           VANITY_TOKEN: ${{ steps.vanity.outputs.token }}
         run: |
           check() {
@@ -135,4 +155,6 @@ jobs:
           check octolab/install PUB_INSTALL "$INSTALL_TOKEN" || failed=1
           check octolab/skills PUB_SKILLS "$SKILLS_TOKEN" || failed=1
           check octolab/vanity PUB_VANITY "$VANITY_TOKEN" || failed=1
+          check octolab/changelog PUB_CHANGELOG "$CHANGELOG_TOKEN" || failed=1
+          check octopot/kamil.samigullin.info PUB_CHANGELOG "$PERSONAL_TOKEN" || failed=1
           exit "$failed"
