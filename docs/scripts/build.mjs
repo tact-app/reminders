@@ -54,8 +54,8 @@ function pageFrame(route, title, description, body, base, source = !base) {
 <html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#07080b">
 <title>${escape(fullTitle)}</title><meta name="description" content="${escape(description)}"><link rel="canonical" href="${escape(address.href)}">
 <meta property="og:type" content="website"><meta property="og:title" content="${escape(fullTitle)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${escape(address.href)}">
-<meta property="og:image" content="${escape(new URL("assets/thumb.png", site).href)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Tact Reminders with a sample working window chart.">
-<meta name="twitter:card" content="summary_large_image"><link rel="icon" href="${root}assets/icon.png">
+<meta property="og:image" content="${escape(new URL("assets/thumb.png", site).href)}"><meta property="og:image:width" content="2400"><meta property="og:image:height" content="1260"><meta property="og:image:alt" content="Tact Reminders with a sample working window chart.">
+<meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/svg+xml" href="${root}assets/icon.svg">
 <link rel="stylesheet" href="${root}assets/identity.css"><link rel="stylesheet" href="${root}assets/site.css">
 ${base ? '<meta name="robots" content="noindex">' : !route ? '<script type="module" src="./assets/study.js"></script>' : source ? '<link rel="alternate" type="text/markdown" href="' + root + "content/" + route + '.md">' : ""}
 <script type="module" src="${root}assets/guide.js"></script>

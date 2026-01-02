@@ -1,6 +1,6 @@
 # Tact Reminders documentation
 
-The site at https://reminders.octolab.org/ is a static export of the landing, six guides, the changelog and the Markdown source of each guide. All fonts and artwork ship with the site. Node runs the builder and the link checks without installed packages, so unlike the Nextra sites of the other OctoLab tools it has no dependencies.
+The site at https://reminders.octolab.org/ is a static export of the landing, five guides, the changelog and the Markdown source of each guide. All fonts and artwork ship with the site. Node runs the builder and the link checks without installed packages, so unlike the Nextra sites of the other OctoLab tools it has no dependencies.
 
 ```sh
 ./Taskfile docs npm run build         # docs/dist, for SITE_URL or https://reminders.octolab.org/
@@ -16,7 +16,9 @@ Open `http://127.0.0.1:4173/`. `SITE_URL` sets the origin and the base path of c
 - `../internal/web/static/assets/` supplies the wordmark styles, font files and licenses shared with the service. The example week and reminder on the site are fictional.
 - `dist/` is the generated Pages artifact. Source and asset links are relative to each exported page; `404.html` links from the site's own path, since Pages serves it at any depth.
 
-The 1200 × 630 social preview `public/thumb.png` is rendered from the built landing: the headline with the release pill over the scripted week, with the agent's proposal on it. Serve the site and run `node docs/scripts/social-preview.mjs http://127.0.0.1:4173/`; it uses the playwright-core of `tests/` (`npm --prefix tests ci`) or `PLAYWRIGHT_CORE`, and `CHROME` for a system Chromium. The version comes from the release pill, so build the site with the new note first.
+The site and the OctoLab hubs share `public/icon.svg` and `public/thumb.png`. The guide paths in `.github/hugs.json` are relative to the site root.
+
+The 2400 × 1260 social preview `public/thumb.png` is rendered from the built landing: the headline with the release pill over the scripted week, with the agent's proposal on it. Serve the site and run `node docs/scripts/social-preview.mjs http://127.0.0.1:4173/`; it uses the playwright-core of `tests/` (`npm --prefix tests ci`) or `PLAYWRIGHT_CORE`, and `CHROME` for a system Chromium. The version comes from the release pill, so build the site with the new note first.
 
 ## Keep the release accurate
 

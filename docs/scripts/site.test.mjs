@@ -52,8 +52,12 @@ for (const base of ["https://pages.example/", "https://pages.example/reminders/"
             await check(address, match[1]);
           const og = /property="og:image" content="([^"]+)"/.exec(html);
           const img = await check(address, og[1]);
-          assert.equal(img.readUInt32BE(16), 1200);
-          assert.equal(img.readUInt32BE(20), 630);
+          assert.ok(img.length <= 2 * 1024 * 1024);
+          for (const [key, offset, expected] of [["width", 16, 2400], ["height", 20, 1260]]) {
+            assert.equal(img.readUInt32BE(offset), expected);
+            assert.ok(html.includes(`property="og:image:${key}" content="${expected}"`), name);
+          }
+          assert.ok(html.includes('assets/icon.svg"'), name);
         } else if (name.endsWith(".css")) {
           const css = await readFile(filename, "utf8");
           for (const match of css.matchAll(/url\(([^)]+)\)/g)) await check(address, match[1]);

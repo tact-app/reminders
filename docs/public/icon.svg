@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60">
+  <title>Tact Reminders</title>
+  <rect width="60" height="60" rx="16" fill="#191b1e"/>
+  <g fill="#f1f3f6">
+    <rect x="12" y="16" width="24" height="6" rx="3"/>
+    <rect x="20" y="27" width="24" height="6" rx="3"/>
+    <rect x="28" y="38" width="20" height="6" rx="3"/>
+  </g>
+  <path fill="#2ed3a0" d="M30 16h3a3 3 0 0 1 0 6h-3z"/>
+  <path fill="#ffb224" d="M38 27h3a3 3 0 0 1 0 6h-3z"/>
+  <path fill="#ff4f62" d="M42 38h3a3 3 0 0 1 0 6h-3z"/>
+</svg>

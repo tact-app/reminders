@@ -22,6 +22,7 @@ const types = {
   ".jpg": "image/jpeg",
   ".md": "text/markdown; charset=utf-8",
   ".txt": "text/plain",
+  ".svg": "image/svg+xml",
 };
 const server = createServer(async (req, res) => {
   try {
