@@ -12,13 +12,13 @@ assignees:
 milestone: null
 parent: null
 issueFields: {}
-state: OPEN
-stateReason: null
+state: CLOSED
+stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-12-29T09:46:25Z
-updatedAt: 2026-12-29T09:46:25Z
-lastEditedAt: null
-closedAt: null
+updatedAt: 2026-12-29T10:32:59Z
+lastEditedAt: 2026-12-29T10:32:59Z
+closedAt: 2026-12-29T09:50:44Z
 ---
 
 # docs: make Tact Reminders discoverable to agents and search engines

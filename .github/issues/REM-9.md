@@ -12,13 +12,13 @@ assignees:
 milestone: null
 parent: null
 issueFields: {}
-state: OPEN
-stateReason: null
+state: CLOSED
+stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-12-29T07:54:55Z
-updatedAt: 2026-12-29T07:58:00Z
-lastEditedAt: 2026-12-29T07:58:00Z
-closedAt: null
+updatedAt: 2026-12-29T10:35:59Z
+lastEditedAt: 2026-12-29T10:33:02Z
+closedAt: 2026-12-29T10:35:59Z
 ---
 
 # skills: ship cli and sync in the reminders plugin
