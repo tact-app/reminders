@@ -8,9 +8,9 @@ description: >-
 license: MIT
 metadata:
   author: tact-app
-  version: "0.1.0"
+  version: "0.1.1"
   tool: reminders
-  tool-version-range: ">=0.1.0 <0.2.0"
+  tool-version-range: ">=0.1.1 <0.2.0"
   summary: Import or export reminders between a Tact vault and an Apple Reminders list or a portable JSON file with remindersctl.
   platforms: macos linux
 ---

@@ -100,7 +100,7 @@ Use `list_reminders` or `get_reminder` to read, and `create_reminder` to add a r
 
 `remindersctl` ships two agent skills that teach Claude Code, Codex and other coding agents to work with Tact. **cli** covers the CLI, the MCP tools and the service. **sync** covers [Apple migration](apple.md), including preview, apply and conflicts. Both are written for one release and travel inside the binary, so the copy you install matches your `remindersctl` exactly.
 
-Run `remindersctl skill info` to check the names in your binary. In v0.1.0 the CLI guide is called `reminders`. With a binary that lists `cli`, verify the new installation and check any old standalone `skills/reminders` directory for edits before moving it outside the agent’s skill directories. The installer leaves it intact. Update plugin copies through the plugin manager.
+Run `remindersctl skill info` to check the names in your binary. In v0.1.0 the CLI guide is called `reminders`. After upgrading to v0.1.1, verify the new installation and check any old standalone `skills/reminders` directory for edits before moving it outside the agent’s skill directories. The installer leaves it intact. Update plugin copies through the plugin manager.
 
 If another tool such as maintainer already owns `skills/cli`, use the plugins to keep `reminders:cli` and `maintainer:cli` separate. A standalone installation cannot replace another tool’s copy, even with `--replace`.
 

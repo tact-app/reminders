@@ -18,11 +18,11 @@ brew install --formula octolab/tap/reminders
 Or use the install script, which checks the archive against the release checksums, or Go 1.27 or newer:
 
 ```sh
-curl -sSfL https://install.octolab.org/reminders | sh -s -- -b ~/.local/bin v0.1.0
-go install go.octolab.org/tact/reminders/cmd/...@v0.1.0
+curl -sSfL https://install.octolab.org/reminders | sh -s -- -b ~/.local/bin v0.1.1
+go install go.octolab.org/tact/reminders/cmd/...@v0.1.1
 ```
 
-Archives for macOS and Linux on `amd64` and `arm64` are on the [release page](https://github.com/tact-app/reminders/releases/tag/v0.1.0). Give the service a new vault for your first run:
+Archives for macOS and Linux on `amd64` and `arm64` are on the [release page](https://github.com/tact-app/reminders/releases/tag/v0.1.1). Give the service a new vault for your first run:
 
 ```sh
 reminders --vault "$HOME/Tact Demo" --init-templates

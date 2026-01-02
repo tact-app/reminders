@@ -22,7 +22,7 @@ The 1200 × 630 social preview `public/thumb.png` is rendered from the built lan
 
 The binaries are the source of truth: check examples against `remindersctl --help`, `reminders --help` and the tests. Closed issues provide context, not a substitute for checking the current code.
 
-The documentation is prepared for v0.1.0. Publish the matching release archives before directing users to its download links. Lead installation instructions with Homebrew and keep the install script, `go install` and release archives next to it. Archive names and supported platforms must match `.goreleaser.yml`. Do not describe planned features as shipped: a command that is not in a release says so where it is documented.
+The documentation is prepared for v0.1.1. Publish the matching release archives before directing users to its download links. Lead installation instructions with Homebrew and keep the install script, `go install` and release archives next to it. Archive names and supported platforms must match `.goreleaser.yml`. Do not describe planned features as shipped: a command that is not in a release says so where it is documented.
 
 Release notes describe changes to the behavior of the service, the dashboard, the CLI, MCP and the agent skills, and to the compatibility of the vault and the configuration. Keep documentation, development tools, CI/CD and repository inventory changes out of the product changelog. A release note describes its release as published, with examples that reproduce on the built binaries. Preserve historical release notes when updating the current installation instructions. How to write a note and cut a release: [AGENTS.md](../AGENTS.md#releasing).
 
