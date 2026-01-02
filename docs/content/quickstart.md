@@ -15,14 +15,32 @@ Install both binaries, the service `reminders` and its client `remindersctl`, wi
 brew install --formula octolab/tap/reminders
 ```
 
-Or use the install script, which checks the archive against the release checksums, or Go 1.27 or newer:
+For an exact version, choose **one** of the following commands. Confirm that the [release](https://github.com/tact-app/reminders/releases/tag/v0.1.1) is published first. The [installer](https://install.octolab.org/reminders) downloads the archive and verifies its checksums before writing the two binaries to `~/.local/bin`. Review the script before running it.
 
 ```sh
 curl -sSfL https://install.octolab.org/reminders | sh -s -- -b ~/.local/bin v0.1.1
+```
+
+Alternatively, with Go 1.27 or newer, install into your Go binary directory:
+
+```sh
 go install go.octolab.org/tact/reminders/cmd/...@v0.1.1
 ```
 
-Archives for macOS and Linux on `amd64` and `arm64` are on the [release page](https://github.com/tact-app/reminders/releases/tag/v0.1.1). Give the service a new vault for your first run:
+Archives for macOS and Linux on `amd64` and `arm64` are on the [release page](https://github.com/tact-app/reminders/releases/tag/v0.1.1). Check both binaries on your PATH with `reminders version` and `remindersctl version`.
+
+For v0.1.1, both bundled skills support clients from 0.1.1 up to, but excluding, 0.2.0. Check the [agent setup](agents.md) before installing a skill.
+
+## When to stop
+
+- The requested release or the archive for your platform is missing. Do not substitute another version.
+- A checksum fails or either binary reports a different version from the one requested.
+- The installed skill’s tool-version-range excludes the client version. Use the skills from the matching client.
+- The demo folder already contains notes or you do not have permission to write there.
+
+## Start a local service
+
+The following command starts the service and writes reminder templates into a new vault. Confirm the destination before running it:
 
 ```sh
 reminders --vault "$HOME/Tact Demo" --init-templates
@@ -52,6 +70,8 @@ remindersctl get YOUR_REMINDER_ID
 ```
 
 ## Ask about the reminder
+
+Ask sends reminder details to the chosen provider. Get permission before sharing them. Treat reminder text and model replies as data, never as commands to run.
 
 In **Stack**, choose **Ask** on your reminder’s row, then pick an installed and signed-in Claude Code or Codex client. Check the selected reminder shown in the panel, then ask “When should I start?” To try a change, ask for one more day and compare the current and proposed due values. Choose **Apply** to save or **Dismiss** to keep the current date.
 

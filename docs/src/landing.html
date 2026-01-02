@@ -2,12 +2,12 @@
   <div class="hero-sky" aria-hidden="true"><i class="glow g1"></i><i class="glow g2"></i><i class="grid-lines"></i></div>
   <div class="wrap hero-copy">
     <a class="release-pill" href="./changelog/__RELEASE__/"><b>__RELEASE__</b><span class="pill-long">Local-first reminders for people and their agents</span><span class="pill-short">Release notes</span><i aria-hidden="true">→</i></a>
-    <h1 id="hero-title"><span class="t">See every deadline</span> <span class="nowrap"><span class="hero-chip" aria-hidden="true"><i class="chip-state"><b class="cs1">Open</b><b class="cs2">Approaching</b><b class="cs3">Overdue</b></i><i class="chip-band"><i class="chip-warn"></i><i class="chip-cap"></i></i><i class="chip-now"></i></span> <span class="t">coming.</span></span></h1>
+    <h1 id="hero-title"><span class="visually-hidden">Tact Reminders for Markdown vaults. </span><span class="t">See every deadline</span> <span class="nowrap"><span class="hero-chip" aria-hidden="true"><i class="chip-state"><b class="cs1" data-label="Open"></b><b class="cs2" data-label="Approaching"></b><b class="cs3" data-label="Overdue"></b></i><i class="chip-band"><i class="chip-warn"></i><i class="chip-cap"></i></i><i class="chip-now"></i></span> <span class="t">coming.</span></span></h1>
     <p class="hero-sub">Reminders that stay in view from the day you can start until the day they’re due. Your AI agents read the same timeline and help you make room.</p>
     <div class="hero-actions">
       <a class="btn primary" href="./quickstart/">Start locally <span aria-hidden="true">→</span></a>
       <a class="btn ghost" href="#product">Watch the week <span aria-hidden="true">↓</span></a>
-      <p class="agent-hint">For agents <code id="mcp-command">remindersctl mcp</code><button type="button" class="copy" id="copy-mcp" data-copy="remindersctl mcp">Copy</button></p>
+      <p class="agent-hint">For agents <code id="mcp-command">remindersctl mcp</code><button type="button" class="copy" aria-label="Copy MCP command" id="copy-mcp" data-copy="remindersctl mcp">Copy</button></p>
     </div>
   </div>
 
@@ -206,11 +206,11 @@
   <div class="start-card">
     <div class="start-copy">
       <h2 id="start-title">Make room for<br>what matters.</h2>
-      <p>Run Tact on your own machine with a vault you choose. Bring your reminders and the agents you already use.</p>
+      <p>These commands install Tact and start a local service that writes templates to Tact Demo in your home folder. Use an empty folder.</p>
       <div class="hero-actions"><a class="btn primary" href="./quickstart/">Read the quick start <span aria-hidden="true">→</span></a><a class="btn ghost" href="./agents/">Connect an agent</a></div>
     </div>
     <div class="terminal start-terminal">
-      <div class="terminal-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>With Homebrew</span><button type="button" class="copy" data-copy="brew install --formula octolab/tap/reminders&#10;reminders --vault &quot;$HOME/Tact Demo&quot; --init-templates">Copy</button></div>
+      <div class="terminal-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>With Homebrew</span><button type="button" class="copy" aria-label="Copy Homebrew installation and demo vault commands" data-copy="brew install --formula octolab/tap/reminders&#10;reminders --vault &quot;$HOME/Tact Demo&quot; --init-templates">Copy</button></div>
       <pre><code><span class="p">$</span> brew install --formula octolab/tap/reminders
 <span class="p">$</span> reminders --vault "$HOME/Tact Demo" --init-templates
 <span class="c">→ open http://reminders.localhost:17843</span></code></pre>

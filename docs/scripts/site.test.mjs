@@ -50,6 +50,33 @@ for (const base of ["https://pages.example/", "https://pages.example/reminders/"
           assert.ok(html.includes('<link rel="canonical" href="' + canonical + '">'), name);
           for (const match of html.matchAll(/(?:href|src)="([^"]+)"/g))
             await check(address, match[1]);
+          if (name !== "404.html") {
+            const entity = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
+            assert.equal(entity.url, canonical);
+            const record = JSON.parse(await check(address, canonical + "index.json"));
+            assert.equal(record.url, canonical);
+            assert.equal(record.title, entity.headline || entity.name);
+            assert.equal(record.description, entity.description);
+            assert.equal(record.markdown, canonical + "index.md");
+            assert.ok(html.includes('href="' + record.markdown + '"'));
+            assert.ok(html.includes('href="' + canonical + 'index.json"'));
+            const md = (await check(address, record.markdown)).toString();
+            assert.ok(md.startsWith("# " + record.title + "\n"), name);
+            if (html.includes('class="raw-link"')) assert.ok(html.includes('class="raw-link" href="./index.md"'));
+            const schema = JSON.parse(await check(address, record.$schema));
+            for (const key of schema.required) assert.ok(key in record, key);
+            for (const key of Object.keys(record)) assert.ok(Object.hasOwn(schema.properties, key), key);
+            if (record.version) {
+              assert.equal(record.version, entity.version);
+              assert.match(record.note_date, /^\d{4}-\d{2}-\d{2}$/);
+              assert.equal(record.note_date, entity.datePublished);
+              assert.ok(html.includes(record.note_date) && md.includes(record.note_date));
+            }
+            if (name === "quickstart/index.html") {
+              assert.ok(record.stop_if.length >= 4);
+              for (const condition of record.stop_if) assert.ok(md.includes("- " + condition) && html.includes(condition), condition);
+            }
+          }
           const og = /property="og:image" content="([^"]+)"/.exec(html);
           const img = await check(address, og[1]);
           assert.ok(img.length <= 2 * 1024 * 1024);
@@ -68,9 +95,24 @@ for (const base of ["https://pages.example/", "https://pages.example/reminders/"
             await check(address, /^\/(?!\/)/.test(match[1]) ? base + match[1].slice(1) : match[1]);
         }
       }
+      const read = (name) => readFile(path.join(out, name), "utf8");
+      assert.ok((await read("robots.txt")).includes("Sitemap: " + base + "sitemap.xml"));
+      const { guides } = JSON.parse(await readFile(path.join(docs, "../.github/hugs.json"), "utf8"));
+      for (const role of ["human", "agent"]) {
+        assert.ok(guides[role] && !guides[role].startsWith("/"));
+        assert.ok(await check(origin, guides[role] + "index.md"));
+      }
+      const locations = [...(await read("sitemap.xml")).matchAll(/<loc>(.*?)<\/loc>/g)];
+      assert.equal(locations.length, pages - 1);
+      for (const [, url] of locations) await check(origin, url);
+      for (const [, url] of (await read("llms.txt")).matchAll(/\]\(([^)]+)\)/g)) await check(origin, url);
+      const feed = await read("feed.xml");
+      for (const [, url] of feed.matchAll(/<link>(.*?)<\/link>/g)) await check(origin, url);
       // the landing, five guides, a page per stable release note, the
       // changelog index and the 404 page
       const notes = (await readdir(path.join(docs, "content", "changelog")).catch(() => [])).filter((f) => /^v\d+\.\d+\.\d+\.md$/.test(f));
+      assert.equal((feed.match(/<pubDate>/g) || []).length, notes.length);
+      assert.equal((feed.match(/<item>/g) || []).length, notes.length);
       assert.equal(pages, 1 + 5 + notes.length + 2);
     } finally {
       await rm(out, { recursive: true, force: true });

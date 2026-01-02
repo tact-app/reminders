@@ -23,6 +23,8 @@ const types = {
   ".md": "text/markdown; charset=utf-8",
   ".txt": "text/plain",
   ".svg": "image/svg+xml",
+  ".xml": "application/xml",
+  ".json": "application/json",
 };
 const server = createServer(async (req, res) => {
   try {

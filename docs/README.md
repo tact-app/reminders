@@ -35,3 +35,9 @@ Keep the owner's real vault out of examples: no personal notes, tokens or local 
 On first view the landing plays a short scripted run: the playhead moves to Wednesday noon while the windows heat up, a labelled Claude Code cursor selects the flexible deadline and the proposal draws a dashed band with Thursday's count going from 3 to 2. Any interaction stops the script; **Replay** runs it again and **Reset** restores the week. **Apply to example** moves the deadline and the floating Markdown card shows the saved `due`. **Run in the example** in the agents section adds a reminder from a simulated `remindersctl` command to the same week. **Four signals** lets you drag time across one window. With reduced motion the page starts in its final pre-proposal state without animation. The landing is a deterministic simulation and needs no model connection.
 
 In the running service, choose **Ask** on a row and use a signed-in local provider. Review the dashed band and field diff before Apply, then check the **Saved by Tact** row and saved values. To show external collaboration, leave an editor draft open, use `remindersctl update ID --description 'New saved note'` in another terminal, and observe **Updated in vault** with **Reload saved version** while the draft stays intact. Use a disposable vault for demonstrations that change notes.
+
+## Discovery
+
+Every public page links to its index.md and index.json. The export also writes page.schema.json, llms.txt, robots.txt, sitemap.xml and feed.xml. Keep each stop condition on one line in the quick start so the JSON list matches the guide.
+
+Add the date of each new note to noteDates in scripts/discovery.mjs. Use the publication date of the article on the site. The tag can follow later. Use an empty directory for a custom DOCS_OUT. The builder cleans only its default dist directory.

@@ -1,5 +1,6 @@
-import { cp, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { cp, mkdir, rm, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { discovery } from "./discovery.mjs";
 import { renderSample } from "../src/sample.mjs";
 import { fileURLToPath } from "node:url";
 
@@ -40,16 +41,16 @@ const escape = (source) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
+const discoveryFiles = discovery(site, dist);
+const sources = new Map();
 const logo = '<span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Tact Reminders';
-// A guide has a Markdown source next to it; the changelog index and the 404
-// page do not. The 404 page answers at any depth, so it links from the site's
-// own path and points its canonical and og:url at the home page.
-function pageFrame(route, title, description, body, base, source = !base) {
+// The 404 page answers at any depth and links from the site root.
+function pageFrame(route, title, description, body, base) {
   const root = base || (route ? "../".repeat(route.split("/").length) : "./");
   const address = new URL(route && !base ? route + "/" : ".", site);
   const fullTitle = route
     ? title + " · Tact Reminders"
-    : "Tact Reminders · See every deadline coming";
+    : "Tact Reminders · Local Markdown reminders for your agents";
   return `<!doctype html>
 <html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#07080b">
 <title>${escape(fullTitle)}</title><meta name="description" content="${escape(description)}"><link rel="canonical" href="${escape(address.href)}">
@@ -57,11 +58,12 @@ function pageFrame(route, title, description, body, base, source = !base) {
 <meta property="og:image" content="${escape(new URL("assets/thumb.png", site).href)}"><meta property="og:image:width" content="2400"><meta property="og:image:height" content="1260"><meta property="og:image:alt" content="Tact Reminders with a sample working window chart.">
 <meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/svg+xml" href="${root}assets/icon.svg">
 <link rel="stylesheet" href="${root}assets/identity.css"><link rel="stylesheet" href="${root}assets/site.css">
-${base ? '<meta name="robots" content="noindex">' : !route ? '<script type="module" src="./assets/study.js"></script>' : source ? '<link rel="alternate" type="text/markdown" href="' + root + "content/" + route + '.md">' : ""}
+${base ? '<meta name="robots" content="noindex">' : discoveryFiles.metadata(route, title, description)}
+${route ? "" : '<script type="module" src="./assets/study.js"></script>'}
 <script type="module" src="${root}assets/guide.js"></script>
 </head><body><a class="skip" href="#main">Skip to content</a>
 <header class="masthead"><div class="wrap masthead-inner"><a class="brand" href="${root}">${logo}</a><nav aria-label="Site"><a href="${root}#product">Product</a><a href="${root}#agents">Agents</a><a class="guides-link" href="${root}quickstart/"${route ? ' aria-current="page"' : ""}>Guides</a><a href="${root}changelog/">Changelog</a><a class="source-link" href="https://github.com/tact-app/reminders">GitHub <span aria-hidden="true">↗</span></a><a class="nav-cta" href="${root}quickstart/">Start locally</a></nav></div></header>
-<main id="main">${body}</main><footer class="foot"><div class="wrap foot-inner"><div><a class="brand" href="${root}">${logo}</a><p>Local-first reminders. Your notes stay yours.</p></div><nav aria-label="Footer"><a href="${root}quickstart/">Quick start</a><a href="${root}agents/">Agent access</a>${releases.length ? `<a href="${root}changelog/${releases[0]}/">${releases[0]}</a>` : ""}<a href="https://github.com/tact-app/reminders">Source ↗</a></nav></div></footer></body></html>\n`;
+<main id="main">${body}</main><footer class="foot"><div class="wrap foot-inner"><div><a class="brand" href="${root}">${logo}</a><p>Local-first reminders. Your notes stay yours.</p></div><nav aria-label="Footer"><a href="${root}quickstart/">Quick start</a><a href="${root}agents/">Agent access</a>${releases.length ? `<a href="${root}changelog/${releases[0]}/">${releases[0]}</a>` : ""}<a href="https://skills.octolab.org/">Skills catalog</a><a href="https://github.com/tact-app/reminders">Source ↗</a></nav></div></footer></body></html>\n`;
 }
 // The handbooks use only headings, ordinary links, lists and fenced code.
 // Fail the build on unfinished code instead of silently dropping an example.
@@ -162,10 +164,12 @@ function markdown(raw, route) {
   flushList();
   return { title, description, body: output.join("\n"), headings };
 }
+// Never remove a caller-supplied output directory.
+if (!process.env.DOCS_OUT) await rm(dist, { recursive: true, force: true });
 await mkdir(path.join(dist, "assets"), { recursive: true });
 await cp(path.join(docs, "public"), path.join(dist, "assets"), { recursive: true });
 const common = path.join(docs, "../internal/web/static/assets");
-for (const file of ["identity.css", "icon.png", "geist-variable.woff2", "geist-mono.woff2", "Geist-LICENSE.txt"]) {
+for (const file of ["identity.css", "geist-variable.woff2", "geist-mono.woff2", "Geist-LICENSE.txt"]) {
   await cp(path.join(common, file), path.join(dist, "assets", file));
 }
 // The release pill and the release-notes card name the newest note; before
@@ -185,7 +189,10 @@ await writeFile(
 );
 for (const [route] of pages) {
   const raw = await readFile(path.join(docs, "content", route + ".md"), "utf8");
+  sources.set(route, raw);
   const page = markdown(raw, route);
+  const date = discoveryFiles.noteDates[route.split("/")[1]];
+  if (date) page.body = page.body.replace("</h1>", `</h1><p>Note date: <time datetime="${date}">${date}</time></p>`);
   const root = "../".repeat(route.split("/").length);
   const nav = pages
     .map(
@@ -196,7 +203,7 @@ for (const [route] of pages) {
   const index=pages.findIndex(([slug])=>slug===route),prev=pages[index-1],next=pages[index+1];
   const pager='<nav class="guide-pager" aria-label="Next guide">'+(prev?'<a href="'+root+prev[0]+'/">← '+prev[1]+'</a>':'<span></span>')+(next?'<a href="'+root+next[0]+'/">'+next[1]+' →</a>':'')+'</nav>';
   const toc='<nav class="on-this-page" aria-label="On this page"><strong>On this page</strong>'+page.headings.map(h=>'<a href="#'+h.id+'">'+escape(h.title)+'</a>').join('')+'</nav>';
-  const body = `<div class="doc-shell wrap"><nav class="guide-nav" aria-label="Guides"><strong>Documentation</strong>${nav}</nav><details class="mobile-nav"><summary>Browse guides</summary><nav aria-label="Guides">${nav}</nav></details><article class="article">${page.body}<a class="raw-link" href="${root}content/${route}.md">Read as Markdown ↓</a>${pager}</article>${toc}</div>`;
+  const body = `<div class="doc-shell wrap"><nav class="guide-nav" aria-label="Guides"><strong>Documentation</strong>${nav}</nav><details class="mobile-nav"><summary>Browse guides</summary><nav aria-label="Guides">${nav}</nav></details><article class="article">${page.body}<a class="raw-link" href="./index.md">Read as Markdown ↓</a>${pager}</article>${toc}</div>`;
   const folder = path.join(dist, route);
   await mkdir(folder, { recursive: true });
   await writeFile(
@@ -224,8 +231,6 @@ await writeFile(
     "Changelog",
     "What changed in each release of Tact Reminders.",
     `<div class="wrap article-page"><article class="article"><h1>Changelog</h1><p>What changed in each release of Tact Reminders.</p><ul class="release-list">${notes.join("")}</ul></article></div>`,
-    undefined,
-    false,
   ),
 );
 // GitHub Pages answers a missing path with this page at any depth.
@@ -239,5 +244,6 @@ await writeFile(
     site.pathname,
   ),
 );
+await discoveryFiles.publish(sources);
 await writeFile(path.join(dist, ".nojekyll"), "");
 console.log("Built landing and " + pages.length + " guides in " + dist);

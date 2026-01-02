@@ -255,6 +255,7 @@ a {
   height: 0.2em;
   font-style: normal;
 }
+.chip-state b::before { content: attr(data-label); }
 .chip-state b {
   position: absolute;
   left: 0;
